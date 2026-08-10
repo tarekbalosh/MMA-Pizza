@@ -77,10 +77,10 @@ export default function About() {
           <div className="bg-white rounded-md border border-[#E5E5E5] p-6 flex flex-col justify-between text-right shadow-xl">
             <div className="relative h-48 w-full rounded-md overflow-hidden border border-[#E5E5E5] mb-6">
               <Image 
-                src="https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&w=600&q=80"
+                src="https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&w=600&q=50"
                 alt="Cooking Mandi Chicken with high flames"
                 fill
-                quality={60}
+                quality={50}
                 sizes="(max-width: 768px) 100vw, 33vw"
                 className="object-cover"
                 referrerPolicy="no-referrer"
@@ -119,10 +119,10 @@ export default function About() {
             <div className="bg-white rounded-md p-6 border border-[#E5E5E5] space-y-4 shadow-xl">
               <div className="h-44 w-full relative rounded-md overflow-hidden border border-[#E5E5E5]">
                 <Image 
-                  src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=600&q=80"
+                  src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=600&q=50"
                   alt="Levant Chef Specialty Shawarma"
                   fill
-                  quality={60}
+                  quality={50}
                   sizes="(max-width: 768px) 100vw, 33vw"
                   className="object-cover"
                   referrerPolicy="no-referrer"
@@ -139,10 +139,10 @@ export default function About() {
             <div className="bg-white rounded-md p-6 border border-[#E5E5E5] space-y-4 shadow-xl">
               <div className="h-44 w-full relative rounded-md overflow-hidden border border-[#E5E5E5]">
                 <Image 
-                  src="https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=600&q=80"
+                  src="https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=600&q=50"
                   alt="Yemeni Chef Mandi and Lamb Cooking master"
                   fill
-                  quality={60}
+                  quality={50}
                   sizes="(max-width: 768px) 100vw, 33vw"
                   className="object-cover"
                   referrerPolicy="no-referrer"
@@ -159,10 +159,10 @@ export default function About() {
             <div className="bg-white rounded-md p-6 border border-[#E5E5E5] space-y-4 shadow-xl">
               <div className="h-44 w-full relative rounded-md overflow-hidden border border-[#E5E5E5]">
                 <Image 
-                  src="https://images.unsplash.com/photo-1595273670150-db0a3bf3b25e?auto=format&fit=crop&w=600&q=80"
+                  src="https://images.unsplash.com/photo-1595273670150-db0a3bf3b25e?auto=format&fit=crop&w=600&q=50"
                   alt="Pastry Chef making dough"
                   fill
-                  quality={60}
+                  quality={50}
                   sizes="(max-width: 768px) 100vw, 33vw"
                   className="object-cover"
                   referrerPolicy="no-referrer"

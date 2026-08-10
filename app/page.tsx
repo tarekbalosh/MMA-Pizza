@@ -43,12 +43,12 @@ export default function Home() {
       >
         {/* Full Screen Background Image */}
         <Image
-          src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1920&q=80"
+          src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1920&q=50"
           alt="Berkat Madinah hero background"
           priority
           fill
           sizes="100vw"
-          quality={60}
+          quality={50}
           className="absolute inset-0 object-cover"
           referrerPolicy="no-referrer"
         />

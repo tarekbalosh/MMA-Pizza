@@ -5,13 +5,13 @@ import { Providers } from './providers';
 
 const cairo = Cairo({
   subsets: ['arabic', 'latin'],
-  weight: ['300', '400', '500', '600', '700', '800'],
+  weight: ['400', '700'],
   variable: '--font-cairo',
 });
 
 const roboto = Roboto({
   subsets: ['latin'],
-  weight: ['400', '500', '700', '900'],
+  weight: ['400', '700'],
   variable: '--font-roboto',
 });
 

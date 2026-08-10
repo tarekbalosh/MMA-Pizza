@@ -56,16 +56,14 @@ function FloatingParticles({ count = 40 }) {
 
   // Handle mouse movement for parallax
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      // Normalize mouse coordinates from -1 to 1
-      const x = (e.clientX / window.innerWidth) * 2 - 1;
-      const y = -(e.clientY / window.innerHeight) * 2 + 1;
-      targetRotation.current.x = y * 0.05;
-      targetRotation.current.y = x * 0.05;
+    const handleResize = () => {
+      // Keep rotation subtle when resizing.
+      targetRotation.current.x = 0;
+      targetRotation.current.y = 0;
     };
-    
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    return () => window.removeEventListener('mousemove', handleMouseMove);
+
+    window.addEventListener('resize', handleResize, { passive: true });
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   useFrame((state, delta) => {
@@ -119,11 +117,10 @@ export default function AmbientBackground() {
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         className="w-full h-full"
       >
-        <ambientLight intensity={1.2} />
-        <directionalLight position={[10, 10, 5]} intensity={0.8} color="#FFF" />
-        <directionalLight position={[-10, -10, -5]} intensity={0.4} color="#A52A2A" />
+        <ambientLight intensity={1.1} />
+        <directionalLight position={[5, 5, 5]} intensity={0.8} color="#FFF" />
 
-        <FloatingParticles count={30} />
+        <FloatingParticles count={20} />
       </Canvas>
     </div>
   );
