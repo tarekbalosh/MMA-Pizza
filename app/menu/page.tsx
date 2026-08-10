@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { motion, AnimatePresence } from 'motion/react';
 import { 
   Utensils, 
   Search, 
@@ -120,21 +119,15 @@ export default function MenuPage() {
               <p className="text-xs text-[#333333]/50 mt-1 max-w-sm mx-auto">يرجى تجربة كلمات بحث بديلة أو مراجعة التصنيف النشط حالياً.</p>
             </div>
           ) : (
-            <motion.div 
-              layout
+            <div
               className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
             >
-              <AnimatePresence mode="popLayout">
+              
                 {filteredItems.map((item) => {
                   const inCartCount = cart.find(i => i.menuItem.id === item.id)?.quantity || 0;
  
                   return (
-                    <motion.div
-                      layout
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.95 }}
-                      transition={{ duration: 0.25 }}
+                    <div
                       key={item.id}
                       className="h-full"
                     >
@@ -201,11 +194,10 @@ export default function MenuPage() {
                         </div>
                       </div>
                     </TiltCard>
-                  </motion.div>
+                  </div>
                   );
                 })}
-              </AnimatePresence>
-            </motion.div>
+            </div>
           )}
         </div>
 

@@ -3,7 +3,6 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion } from 'motion/react';
 import { 
   MapPin, 
   Phone, 
@@ -60,43 +59,21 @@ export default function Home() {
 
         {/* Content Container (Center Aligned) */}
         <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center text-white pt-16">
-          <motion.div 
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full text-xs font-bold text-white tracking-wide uppercase mb-6"
-          >
+          <div className="inline-flex items-center justify-center gap-2 px-5 py-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full text-xs font-bold text-white tracking-wide uppercase mb-6">
             <Leaf className="w-4 h-4 text-[#A52A2A]" />
             <span>المذاق العربي الأصيل</span>
-          </motion.div>
+          </div>
           
-          <motion.h1 
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black leading-tight tracking-tight text-white font-sans text-balance"
-            style={{ textShadow: '0px 2px 8px rgba(0,0,0,0.7)' }}
-          >
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black leading-tight tracking-tight text-white font-sans text-balance" style={{ textShadow: '0px 2px 8px rgba(0,0,0,0.7)' }}>
             مطعم بركات المدينة
             <span className="text-white font-bold text-3xl sm:text-4xl md:text-5xl uppercase block mt-3 opacity-95 text-balance" style={{ textShadow: '0px 2px 8px rgba(0,0,0,0.7)' }}>Berkat Madinah Restaurant</span>
-          </motion.h1>
+          </h1>
           
-          <motion.p 
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-base sm:text-lg md:text-xl text-white/95 max-w-[640px] mx-auto leading-relaxed mt-6 mb-10 text-balance"
-            style={{ textShadow: '0px 2px 8px rgba(0,0,0,0.7)' }}
-          >
+          <p className="text-base sm:text-lg md:text-xl text-white/95 max-w-[640px] mx-auto leading-relaxed mt-6 mb-10 text-balance" style={{ textShadow: '0px 2px 8px rgba(0,0,0,0.7)' }}>
             نرحب بكم في مطعم بركات المدينة، وجهتكم الأولى لأفضل الأطباق العربية الأصيلة. نقدم لكم بكل فخر أشهى أطباق <strong>الشاورما (Shawarma)</strong>، و <strong>مندي الدجاج (Chicken Mandy)</strong>، و <strong>الدجاج المشوي (Roasted Chicken)</strong> المحضر يومياً بأجود المكونات.
-          </motion.p>
+          </p>
           
-          <motion.div 
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="flex flex-col sm:flex-row gap-5 justify-center items-center"
-          >
+          <div className="flex flex-col sm:flex-row gap-5 justify-center items-center">
             <Link 
               href="/menu" 
               className="w-full sm:w-auto inline-block px-10 py-4 bg-[#A52A2A] hover:bg-[#8B0000] text-white rounded-md font-bold text-base sm:text-lg shadow-[0_4px_20px_rgba(165,42,42,0.4)] hover:shadow-[0_0_15px_rgba(165,42,42,0.8)] transition-all duration-300 ease-out hover:scale-[1.03] text-center cursor-pointer"
@@ -109,37 +86,23 @@ export default function Home() {
             >
               حجز طاولة خاصة
             </button>
-          </motion.div>
+          </div>
         </div>
 
         {/* Floating Scroll Indicator */}
-        <motion.div 
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 1 }}
-          className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex flex-col items-center gap-2 z-20 cursor-pointer"
-          onClick={() => {
+        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex flex-col items-center gap-2 z-20 cursor-pointer" onClick={() => {
             const nextSection = document.getElementById('philosophy-section');
             if (nextSection) {
               nextSection.scrollIntoView({ behavior: 'smooth' });
             } else {
               window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
             }
-          }}
-        >
+          }}>
           <span className="text-white/60 text-xs tracking-widest uppercase font-semibold">استكشف المزيد</span>
-          <motion.div
-            animate={{ y: [0, 6, 0] }}
-            transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-            className="w-6 h-10 rounded-full border border-white/30 flex justify-center p-1 backdrop-blur-sm bg-black/20"
-          >
-            <motion.div 
-              animate={{ y: [0, 10, 0], opacity: [1, 0, 1] }}
-              transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-              className="w-1 h-1.5 rounded-full bg-white/80 mt-1"
-            />
-          </motion.div>
-        </motion.div>
+          <div className="w-6 h-10 rounded-full border border-white/30 flex justify-center p-1 backdrop-blur-sm bg-black/20">
+            <div className="w-1 h-1.5 rounded-full bg-white/80 mt-1" />
+          </div>
+        </div>
       </section>
 
       {/* Main Container for the rest of the content */}

@@ -5,7 +5,6 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { motion, AnimatePresence } from 'motion/react';
 import { 
   Menu as MenuIcon, 
   X, 
@@ -245,14 +244,9 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
       </header>
 
       {/* MOBILE NAV DRAWER */}
-      <AnimatePresence>
+      <>
         {mobileMenuOpen && (
-          <motion.div 
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed inset-x-0 top-[76px] z-40 bg-[#FFFFFF] border-b border-[#E5E5E5] p-6 md:hidden shadow-2xl"
-          >
+          <div className="fixed inset-x-0 top-[76px] z-40 bg-[#FFFFFF] border-b border-[#E5E5E5] p-6 md:hidden shadow-2xl">
             <nav className="flex flex-col gap-4 text-base font-semibold text-right">
               <Link 
                 href="/" 
@@ -302,9 +296,9 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                 )}
               </div>
             </nav>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </>
 
       {/* RENDER ACTIVE PAGE */}
       <main className="relative z-10">
@@ -356,29 +350,15 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
       </footer>
 
       {/* TABLE RESERVATION MODAL */}
-      <AnimatePresence>
+      <>
         {reservationOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             
             {/* Backdrop */}
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => {
-                setReservationOpen(false);
-                setReservationSuccess(false);
-              }}
-              className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-            />
+            <div onClick={() => { setReservationOpen(false); setReservationSuccess(false); }} className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
 
             {/* Modal Body */}
-            <motion.div 
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="relative w-full max-w-md bg-white border border-[#E5E5E5] rounded-md overflow-hidden shadow-2xl p-6 sm:p-8 text-right z-10 text-[#333333]"
-            >
+            <div className="relative w-full max-w-md bg-white border border-[#E5E5E5] rounded-md overflow-hidden shadow-2xl p-6 sm:p-8 text-right z-10 text-[#333333]">
               
               <button 
                 onClick={() => {
@@ -495,33 +475,21 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                 </form>
               )}
 
-            </motion.div>
+            </div>
           </div>
         )}
-      </AnimatePresence>
+      </>
 
       {/* SHOPPING CART DRAWER */}
-      <AnimatePresence>
+      <>
         {cartOpen && (
           <div className="fixed inset-0 z-50 overflow-hidden">
             
             {/* Backdrop */}
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setCartOpen(false)}
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm cursor-pointer"
-            />
+            <div onClick={() => setCartOpen(false)} className="absolute inset-0 bg-black/60 backdrop-blur-sm cursor-pointer" />
 
             <div className="absolute inset-y-0 left-0 max-w-full flex pr-10">
-              <motion.div 
-                initial={{ x: '-100%' }}
-                animate={{ x: 0 }}
-                exit={{ x: '-100%' }}
-                transition={{ type: 'spring', damping: 25, stiffness: 220 }}
-                className="w-screen max-w-md bg-white border-r border-[#E5E5E5] flex flex-col justify-between text-[#333333]"
-              >
+              <div className="w-screen max-w-md bg-white border-r border-[#E5E5E5] flex flex-col justify-between text-[#333333]">
                 
                 {/* Cart Header */}
                 <div className="p-6 border-b border-[#E5E5E5] flex items-center justify-between">
@@ -634,11 +602,11 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                   </div>
                 )}
 
-              </motion.div>
+              </div>
             </div>
           </div>
         )}
-      </AnimatePresence>
+      </>
 
     </div>
   );
