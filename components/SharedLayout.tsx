@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -24,7 +25,7 @@ import {
   Leaf
 } from 'lucide-react';
 import { useApp } from '@/app/providers';
-import AmbientBackground from './AmbientBackground';
+const AmbientBackground = dynamic(() => import('./AmbientBackground'), { ssr: false, loading: () => null });
 
 export default function SharedLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

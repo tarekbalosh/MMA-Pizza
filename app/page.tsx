@@ -42,9 +42,15 @@ export default function Home() {
         className="relative w-full h-[100vh] min-h-[600px] flex items-center justify-center overflow-hidden"
       >
         {/* Full Screen Background Image */}
-        <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1920&q=80')" }}
+        <Image
+          src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1920&q=80"
+          alt="Berkat Madinah hero background"
+          priority
+          fill
+          sizes="100vw"
+          quality={60}
+          className="absolute inset-0 object-cover"
+          referrerPolicy="no-referrer"
         />
         {/* Dark crimson/black overlay gradient */}
         <div className="absolute inset-0 bg-gradient-to-tr from-[#1a0505]/90 via-black/60 to-black/70 z-0" />

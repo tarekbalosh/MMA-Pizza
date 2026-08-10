@@ -80,6 +80,8 @@ export default function About() {
                 src="https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&w=600&q=80"
                 alt="Cooking Mandi Chicken with high flames"
                 fill
+                quality={60}
+                sizes="(max-width: 768px) 100vw, 33vw"
                 className="object-cover"
                 referrerPolicy="no-referrer"
               />
@@ -120,6 +122,8 @@ export default function About() {
                   src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=600&q=80"
                   alt="Levant Chef Specialty Shawarma"
                   fill
+                  quality={60}
+                  sizes="(max-width: 768px) 100vw, 33vw"
                   className="object-cover"
                   referrerPolicy="no-referrer"
                 />
@@ -138,6 +142,8 @@ export default function About() {
                   src="https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=600&q=80"
                   alt="Yemeni Chef Mandi and Lamb Cooking master"
                   fill
+                  quality={60}
+                  sizes="(max-width: 768px) 100vw, 33vw"
                   className="object-cover"
                   referrerPolicy="no-referrer"
                 />
@@ -156,6 +162,8 @@ export default function About() {
                   src="https://images.unsplash.com/photo-1595273670150-db0a3bf3b25e?auto=format&fit=crop&w=600&q=80"
                   alt="Pastry Chef making dough"
                   fill
+                  quality={60}
+                  sizes="(max-width: 768px) 100vw, 33vw"
                   className="object-cover"
                   referrerPolicy="no-referrer"
                 />

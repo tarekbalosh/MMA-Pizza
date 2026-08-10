@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useRef, useMemo, useEffect, useState } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Environment } from '@react-three/drei';
 import * as THREE from 'three';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 // An optimized instanced mesh component for floating particles
-function FloatingParticles({ count = 80 }) {
+function FloatingParticles({ count = 40 }) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
   
   // Keep track of target rotation based on mouse for inertia
@@ -60,8 +60,8 @@ function FloatingParticles({ count = 80 }) {
       // Normalize mouse coordinates from -1 to 1
       const x = (e.clientX / window.innerWidth) * 2 - 1;
       const y = -(e.clientY / window.innerHeight) * 2 + 1;
-      targetRotation.current.x = y * 0.1;
-      targetRotation.current.y = x * 0.1;
+      targetRotation.current.x = y * 0.05;
+      targetRotation.current.y = x * 0.05;
     };
     
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
@@ -102,30 +102,28 @@ function FloatingParticles({ count = 80 }) {
 
 export default function AmbientBackground() {
   const [mounted, setMounted] = useState(false);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
   }, []);
 
-  if (!mounted) return null;
+  if (!mounted || isMobile) return null;
 
   return (
     <div className="fixed inset-0 z-0 pointer-events-none w-full h-full">
       <Canvas 
         camera={{ position: [0, 0, 10], fov: 45 }}
-        dpr={typeof window !== 'undefined' ? Math.min(window.devicePixelRatio, 2) : 1}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        dpr={typeof window !== 'undefined' ? Math.min(window.devicePixelRatio, 1.5) : 1}
+        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         className="w-full h-full"
       >
-        <ambientLight intensity={1.5} />
-        <directionalLight position={[10, 10, 5]} intensity={1} color="#FFF" />
-        <directionalLight position={[-10, -10, -5]} intensity={0.5} color="#A52A2A" />
-        
-        {/* Adds soft environmental reflections */}
-        <Environment preset="city" />
+        <ambientLight intensity={1.2} />
+        <directionalLight position={[10, 10, 5]} intensity={0.8} color="#FFF" />
+        <directionalLight position={[-10, -10, -5]} intensity={0.4} color="#A52A2A" />
 
-        <FloatingParticles count={60} />
+        <FloatingParticles count={30} />
       </Canvas>
     </div>
   );

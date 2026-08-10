@@ -191,9 +191,11 @@ export default function ContactPage() {
             >
               <div className="absolute inset-0 z-0">
                 <Image 
-                  src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=80" 
+                  src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=80"
                   alt="Kuala Lumpur Bukit Bintang map representation backdrop"
                   fill
+                  quality={60}
+                  sizes="(max-width: 768px) 100vw, 50vw"
                   className="object-cover object-center grayscale brightness-[0.25]"
                   referrerPolicy="no-referrer"
                 />
