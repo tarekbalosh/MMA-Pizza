@@ -1,0 +1,644 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { usePathname } from 'next/navigation';
+import { motion, AnimatePresence } from 'motion/react';
+import { 
+  Menu as MenuIcon, 
+  X, 
+  ShoppingBag, 
+  Plus, 
+  Minus, 
+  ChevronLeft, 
+  Calendar, 
+  Check, 
+  Trash2,
+  Clock,
+  Phone,
+  MapPin,
+  ChevronRight,
+  ShieldCheck,
+  Award,
+  Leaf
+} from 'lucide-react';
+import { useApp } from '@/app/providers';
+import AmbientBackground from './AmbientBackground';
+
+export default function SharedLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [klTime, setKlTime] = useState('');
+  const [scrolled, setScrolled] = useState(false);
+
+  const {
+    cart,
+    addToCart,
+    updateQuantity,
+    clearCart,
+    cartOpen,
+    setCartOpen,
+    totalCartPrice,
+    totalCartCount,
+    reservationOpen,
+    setReservationOpen,
+    reservationSuccess,
+    setReservationSuccess,
+    bookingCode,
+    setBookingCode
+  } = useApp();
+
+  // Reservation Form States
+  const [resName, setResName] = useState('');
+  const [resPhone, setResPhone] = useState('');
+  const [resGuests, setResGuests] = useState('2');
+  const [resDate, setResDate] = useState('');
+  const [resTime, setResTime] = useState('19:30');
+
+  // Update KL Time & Scroll Event
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 40);
+    };
+    window.addEventListener('scroll', handleScroll);
+
+    const updateTime = () => {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', hour12: true });
+      setKlTime(timeStr);
+    };
+
+    updateTime();
+    const interval = setInterval(updateTime, 30000);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      clearInterval(interval);
+    };
+  }, []);
+
+  // Send WhatsApp order
+  const handleCheckout = () => {
+    if (cart.length === 0) return;
+    
+    let message = `🍽️ *طلب جديد من مطعم بركات المدينة (Berkat Madinah)* 🍽️\n\n`;
+    message += `أود طلب الوجبات التالية:\n`;
+    
+    cart.forEach((item, index) => {
+      message += `${index + 1}. *${item.menuItem.name}* (العدد: ${item.quantity}) - السعر: ${ (item.menuItem.price * item.quantity).toFixed(2) } RM\n`;
+    });
+    
+    message += `\n💵 *المجموع الإجمالي:* ${totalCartPrice.toFixed(2)} RM\n`;
+    message += `📍 *موقع التوصيل:* يرجى تحديد موقع التوصيل (كوالالمبور)\n`;
+    message += `📱 تم الطلب من خلال الموقع الإلكتروني الفاخر للمطعم.`;
+
+    const encodedMessage = encodeURIComponent(message);
+    const whatsappUrl = `https://wa.me/601139999999?text=${encodedMessage}`;
+    window.open(whatsappUrl, '_blank');
+  };
+
+  // Submit table reservation
+  const handleReservationSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resName || !resPhone || !resDate) return;
+    
+    setBookingCode(`AL-DIWAN-${Math.floor(1000 + Math.random() * 9000)}`);
+    setReservationSuccess(true);
+  };
+
+  // Helper to determine if link is active
+  const isActive = (path: string) => pathname === path;
+
+  // Header should be dark only when on the home page (dark hero) and not scrolled
+  const isDarkHeader = pathname === '/' && !scrolled;
+
+  return (
+    <div className="relative min-h-screen bg-[#FFFFFF] text-[#333333] selection:bg-[#A52A2A] selection:text-white font-sans overflow-x-hidden">
+      
+      {/* Absolute Decorative Mesh Gradients using premium warm brand colors */}
+      <div className="absolute top-0 right-1/4 w-[700px] h-[700px] bg-gradient-to-br from-[#A52A2A]/10 to-transparent rounded-md blur-[150px] pointer-events-none z-0" />
+      <div className="absolute bottom-1/3 left-10 w-[600px] h-[600px] bg-gradient-to-tr from-[#3F5A36]/8 to-transparent rounded-md blur-[130px] pointer-events-none z-0" />
+
+      {/* 3D Ambient WebGL Background overlay */}
+      <AmbientBackground />
+
+      {/* HEADER SECTION */}
+      <header 
+        id="app-header"
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          scrolled 
+            ? 'bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E5E5E5] py-3.5 shadow-md' 
+            : pathname === '/'
+              ? 'bg-gradient-to-b from-black/85 to-transparent py-6'
+              : 'bg-transparent py-6'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+          
+          {/* Logo & Name with Premium Aesthetic */}
+          <Link href="/" className="flex items-center gap-3 group focus:outline-none z-50">
+            <div className={`w-11 h-11 rounded-md flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform ${isDarkHeader ? 'bg-white/10 border border-white/20 text-white backdrop-blur-sm' : 'bg-[#FFFFFF] border border-[#E5E5E5] text-[#3F5A36]'}`}>
+              <Leaf className="w-6 h-6" />
+            </div>
+            <div className="flex flex-col text-left">
+              <span className={`text-xl sm:text-2xl font-black tracking-tight font-sans transition-colors uppercase ${isDarkHeader ? 'text-white group-hover:text-white/80' : 'text-[#A52A2A] group-hover:text-[#333333]'}`}>
+                Berkat Madinah
+              </span>
+              <span className={`text-[10px] font-sans font-bold tracking-widest uppercase ${isDarkHeader ? 'text-white/80' : 'text-[#3F5A36]'}`}>
+                Restaurant
+              </span>
+            </div>
+          </Link>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center gap-8 text-base font-semibold tracking-wide">
+            <Link 
+              href="/" 
+              className={`transition-all duration-200 ${
+                isActive('/') 
+                  ? (isDarkHeader ? 'text-white border-b-2 border-white pb-1' : 'text-[#A52A2A] border-b-2 border-[#A52A2A] pb-1')
+                  : (isDarkHeader ? 'text-white/80 hover:text-[#A52A2A]' : 'text-[#333333]/80 hover:text-[#A52A2A]')
+              }`}
+            >
+              الرئيسية
+            </Link>
+            <Link 
+              href="/menu" 
+              className={`transition-all duration-200 ${
+                isActive('/menu') 
+                  ? (isDarkHeader ? 'text-white border-b-2 border-white pb-1' : 'text-[#A52A2A] border-b-2 border-[#A52A2A] pb-1')
+                  : (isDarkHeader ? 'text-white/80 hover:text-[#A52A2A]' : 'text-[#333333]/80 hover:text-[#A52A2A]')
+              }`}
+            >
+              المنيو الكامل
+            </Link>
+            <Link 
+              href="/about" 
+              className={`transition-all duration-200 ${
+                isActive('/about') 
+                  ? (isDarkHeader ? 'text-white border-b-2 border-white pb-1' : 'text-[#A52A2A] border-b-2 border-[#A52A2A] pb-1')
+                  : (isDarkHeader ? 'text-white/80 hover:text-[#A52A2A]' : 'text-[#333333]/80 hover:text-[#A52A2A]')
+              }`}
+            >
+              قصتنا وتراثنا
+            </Link>
+            <Link 
+              href="/contact" 
+              className={`transition-all duration-200 ${
+                isActive('/contact') 
+                  ? (isDarkHeader ? 'text-white border-b-2 border-white pb-1' : 'text-[#A52A2A] border-b-2 border-[#A52A2A] pb-1')
+                  : (isDarkHeader ? 'text-white/80 hover:text-[#A52A2A]' : 'text-[#333333]/80 hover:text-[#A52A2A]')
+              }`}
+            >
+              تواصل معنا
+            </Link>
+          </nav>
+
+          {/* Right Header Actions */}
+          <div className="flex items-center gap-3">
+            
+            {/* Kuala Lumpur Live Clock Indicator */}
+            {klTime && (
+              <div className={`hidden lg:flex items-center gap-2 px-3.5 py-1.5 rounded-md text-sm font-mono border ${isDarkHeader ? 'bg-white/10 border-white/20 text-white backdrop-blur-sm' : 'bg-[#E5E5E5] border-[#E5E5E5] text-[#333333]/90'}`}>
+                <span className="w-2 h-2 rounded-md bg-[#A52A2A] animate-ping" />
+                <span>كوالالمبور: {klTime}</span>
+              </div>
+            )}
+
+            {/* Shopping Cart Button */}
+            <button 
+              id="btn-cart-toggle"
+              onClick={() => setCartOpen(true)}
+              className={`relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md transition-all duration-300 group cursor-pointer border ${isDarkHeader ? 'bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm' : 'bg-[#E5E5E5] hover:bg-[#E5E5E5]/70 border-[#E5E5E5] text-[#333333]'}`}
+              aria-label="سلة المشتريات"
+            >
+              <ShoppingBag className="w-5 h-5 group-hover:scale-105 transition-transform" />
+              {totalCartCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-[#A52A2A] text-white font-extrabold text-xs rounded-md flex items-center justify-center shadow-lg shadow-[#A52A2A]/35">
+                  {totalCartCount}
+                </span>
+              )}
+            </button>
+
+            {/* Quick Reservation Button */}
+            <button 
+              id="btn-reserve-header"
+              onClick={() => setReservationOpen(true)}
+              className={`hidden sm:inline-flex px-5 py-2.5 font-bold rounded-md text-sm transition-all shadow-md cursor-pointer border ${isDarkHeader ? 'bg-white text-[#333333] hover:bg-[#A52A2A] hover:text-white border-transparent' : 'bg-[#333333] border-[#A52A2A]/50 text-white hover:bg-[#A52A2A] hover:border-transparent'}`}
+            >
+              احجز طاولتك
+            </button>
+
+            {/* Mobile Menu Icon */}
+            <button 
+              id="btn-mobile-menu"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className={`md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md cursor-pointer border ${isDarkHeader ? 'bg-white/10 border-white/20 text-white backdrop-blur-sm' : 'bg-[#E5E5E5] border-[#E5E5E5] text-[#333333]'}`}
+              aria-label="القائمة"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <MenuIcon className="w-5 h-5" />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* MOBILE NAV DRAWER */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div 
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="fixed inset-x-0 top-[76px] z-40 bg-[#FFFFFF] border-b border-[#E5E5E5] p-6 md:hidden shadow-2xl"
+          >
+            <nav className="flex flex-col gap-4 text-base font-semibold text-right">
+              <Link 
+                href="/" 
+                onClick={() => setMobileMenuOpen(false)}
+                className={`py-3 border-b border-[#E5E5E5] transition-colors ${isActive('/') ? 'text-[#A52A2A]' : 'text-[#333333] hover:text-[#A52A2A]'}`}
+              >
+                الرئيسية
+              </Link>
+              <Link 
+                href="/menu" 
+                onClick={() => setMobileMenuOpen(false)}
+                className={`py-3 border-b border-[#E5E5E5] transition-colors ${isActive('/menu') ? 'text-[#A52A2A]' : 'text-[#333333] hover:text-[#A52A2A]'}`}
+              >
+                المنيو الكامل
+              </Link>
+              <Link 
+                href="/about" 
+                onClick={() => setMobileMenuOpen(false)}
+                className={`py-3 border-b border-[#E5E5E5] transition-colors ${isActive('/about') ? 'text-[#A52A2A]' : 'text-[#333333] hover:text-[#A52A2A]'}`}
+              >
+                قصتنا وتراثنا
+              </Link>
+              <Link 
+                href="/contact" 
+                onClick={() => setMobileMenuOpen(false)}
+                className={`py-3 border-b border-[#E5E5E5] transition-colors ${isActive('/contact') ? 'text-[#A52A2A]' : 'text-[#333333] hover:text-[#A52A2A]'}`}
+              >
+                تواصل معنا
+              </Link>
+              
+              <div className="pt-4 flex flex-col gap-3">
+                <button 
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setReservationOpen(true);
+                  }}
+                  className="w-full py-3 bg-[#333333] hover:bg-[#A52A2A] text-white font-bold rounded-md text-center shadow-lg transition-colors"
+                >
+                  احجز طاولتك الآن
+                </button>
+                
+                {klTime && (
+                  <div className="flex items-center justify-center gap-2 py-2 text-sm text-[#333333]/70">
+                    <span className="w-2 h-2 rounded-md bg-[#A52A2A] animate-pulse" />
+                    <span>كوالالمبور: {klTime}</span>
+                  </div>
+                )}
+              </div>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* RENDER ACTIVE PAGE */}
+      <main className="relative z-10">
+        {children}
+      </main>
+
+      {/* FOOTER */}
+      <footer className="bg-[#2A180E] border-t border-[#A52A2A]/20 py-16 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/30 pointer-events-none" />
+        
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center sm:text-right">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-10">
+            
+            {/* Slogan & Branding */}
+            <div className="flex flex-col items-center sm:items-start text-center sm:text-left">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-9 h-9 bg-[#FFFFFF] rounded-md flex items-center justify-center text-[#3F5A36]">
+                  <Leaf className="w-5 h-5" />
+                </div>
+                <span className="text-2xl font-black text-white font-sans uppercase">Berkat <span className="text-[#A52A2A]">Madinah</span></span>
+              </div>
+              <p className="text-xs text-[#FFFFFF]/70 max-w-sm leading-relaxed">
+                مطعم ومخبز الأكلات الشرقية الفاخرة الأصيلة في ماليزيا. ندمج شغف الطهي الشامي والمندي اليمني الأصيل لتقديم أبهى تجربة لعملائنا في كوالالمبور.
+              </p>
+            </div>
+
+            {/* Quick Links */}
+            <div className="flex flex-wrap gap-x-8 gap-y-3 justify-center text-xs text-[#FFFFFF]/80 font-semibold">
+              <Link href="/" className="hover:text-[#A52A2A] transition-colors">الرئيسية</Link>
+              <Link href="/menu" className="hover:text-[#A52A2A] transition-colors">المنيو الكامل</Link>
+              <Link href="/about" className="hover:text-[#A52A2A] transition-colors">قصتنا وتراثنا</Link>
+              <Link href="/contact" className="hover:text-[#A52A2A] transition-colors">تواصل معنا</Link>
+            </div>
+
+          </div>
+
+          <div className="h-px bg-gradient-to-r from-transparent via-[#A52A2A]/30 to-transparent my-10" />
+
+          {/* Bottom Row */}
+          <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-[#FFFFFF]/40 gap-4">
+            <span>© {new Date().getFullYear()} Berkat Madinah Restaurant. All rights reserved.</span>
+            <div className="flex items-center gap-3">
+              <span className="flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5 text-[#A52A2A]" /> مكونات حلال 100%</span>
+              <span className="w-1.5 h-1.5 rounded-md bg-[#A52A2A]" />
+              <span className="text-[#A52A2A]">تطوير ملكي فاخر</span>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      {/* TABLE RESERVATION MODAL */}
+      <AnimatePresence>
+        {reservationOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            
+            {/* Backdrop */}
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => {
+                setReservationOpen(false);
+                setReservationSuccess(false);
+              }}
+              className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            />
+
+            {/* Modal Body */}
+            <motion.div 
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="relative w-full max-w-md bg-white border border-[#E5E5E5] rounded-md overflow-hidden shadow-2xl p-6 sm:p-8 text-right z-10 text-[#333333]"
+            >
+              
+              <button 
+                onClick={() => {
+                  setReservationOpen(false);
+                  setReservationSuccess(false);
+                }}
+                className="absolute top-4 left-4 p-2 rounded-md bg-[#FFFFFF] hover:bg-[#E5E5E5] text-[#333333]/70 hover:text-[#333333] transition-colors cursor-pointer"
+                aria-label="إغلاق"
+              >
+                <X className="w-4 h-4" />
+              </button>
+
+              <div className="flex items-center gap-2.5 mb-3">
+                <Calendar className="w-5 h-5 text-[#A52A2A]" />
+                <h3 className="text-xl font-bold font-sans text-[#333333]">حجز طاولة فاخرة</h3>
+              </div>
+              <p className="text-xs text-[#333333]/60 mb-6 leading-relaxed">احجز مكانك مسبقاً للاستمتاع بأرقى الجلسات العربية والخدمات الملكية المميزة مع عائلتك أو أصدقائك في بوكيت بينتانج.</p>
+
+              {reservationSuccess ? (
+                <div className="py-8 text-center flex flex-col items-center justify-center space-y-4">
+                  <div className="w-16 h-16 bg-[#FFFFFF] border border-[#E5E5E5] text-[#A52A2A] rounded-md flex items-center justify-center">
+                    <Check className="w-8 h-8" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-xl text-[#333333]">تم طلب الحجز بنجاح!</h4>
+                    <p className="text-sm text-[#A52A2A] mt-2">رقم الحجز الخاص بك: <strong className="font-mono bg-[#FFFFFF] px-2.5 py-1 rounded border border-[#E5E5E5] text-base">{bookingCode}</strong></p>
+                    <p className="text-xs text-[#333333]/50 mt-2.5 leading-relaxed">لقد قمنا بتنسيق حجزك وسوف نتصل بك لتأكيد الطاولة المفضلة لديك.</p>
+                  </div>
+                  <button 
+                    onClick={() => {
+                      setReservationOpen(false);
+                      setReservationSuccess(false);
+                    }}
+                    className="mt-4 px-6 py-2.5 bg-[#333333] hover:bg-[#A52A2A] text-white font-bold text-xs rounded-md transition-colors cursor-pointer"
+                  >
+                    إغلاق النافذة
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleReservationSubmit} className="space-y-4">
+                  <div>
+                    <label htmlFor="res-name" className="block text-xs text-[#333333]/70 mb-1">الاسم الكامل</label>
+                    <input 
+                      id="res-name"
+                      type="text" 
+                      required
+                      value={resName}
+                      onChange={(e) => setResName(e.target.value)}
+                      placeholder="مثال: فيصل العتيبي"
+                      className="w-full bg-[#FFFFFF] border border-[#E5E5E5] rounded-md px-4 py-3 text-sm text-[#333333] focus:border-[#A52A2A] focus:outline-none text-right transition-colors"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="res-phone" className="block text-xs text-[#333333]/70 mb-1">رقم التواصل والواتساب</label>
+                    <input 
+                      id="res-phone"
+                      type="tel" 
+                      required
+                      value={resPhone}
+                      onChange={(e) => setResPhone(e.target.value)}
+                      placeholder="مثال: +60123456789"
+                      className="w-full bg-[#FFFFFF] border border-[#E5E5E5] rounded-md px-4 py-3 text-sm text-[#333333] focus:border-[#A52A2A] focus:outline-none text-right transition-colors"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="res-guests" className="block text-xs text-[#333333]/70 mb-1">عدد الأفراد</label>
+                      <select 
+                        id="res-guests"
+                        value={resGuests}
+                        onChange={(e) => setResGuests(e.target.value)}
+                        className="w-full bg-[#FFFFFF] border border-[#E5E5E5] rounded-md px-4 py-3 text-sm text-[#333333] focus:border-[#A52A2A] focus:outline-none text-right transition-colors"
+                      >
+                        <option value="1">شخص واحد</option>
+                        <option value="2">شخصين</option>
+                        <option value="3">3 أشخاص</option>
+                        <option value="4">4 أشخاص</option>
+                        <option value="5">عائلة (5+ أشخاص)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="res-time" className="block text-xs text-[#333333]/70 mb-1">توقيت الحجز</label>
+                      <input 
+                        id="res-time"
+                        type="time" 
+                        required
+                        value={resTime}
+                        onChange={(e) => setResTime(e.target.value)}
+                        className="w-full bg-[#FFFFFF] border border-[#E5E5E5] rounded-md px-4 py-3 text-sm text-[#333333] focus:border-[#A52A2A] focus:outline-none text-right transition-colors"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="res-date" className="block text-xs text-[#333333]/70 mb-1">تاريخ الحجز</label>
+                    <input 
+                      id="res-date"
+                      type="date" 
+                      required
+                      value={resDate}
+                      onChange={(e) => setResDate(e.target.value)}
+                      className="w-full bg-[#FFFFFF] border border-[#E5E5E5] rounded-md px-4 py-3 text-sm text-[#333333] focus:border-[#A52A2A] focus:outline-none text-right transition-colors"
+                    />
+                  </div>
+
+                  <button 
+                    type="submit"
+                    className="w-full py-3.5 bg-[#333333] hover:bg-[#A52A2A] text-white font-extrabold rounded-md text-center shadow-lg transition-all cursor-pointer"
+                  >
+                    تأكيد حجز الطاولة
+                  </button>
+                </form>
+              )}
+
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* SHOPPING CART DRAWER */}
+      <AnimatePresence>
+        {cartOpen && (
+          <div className="fixed inset-0 z-50 overflow-hidden">
+            
+            {/* Backdrop */}
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setCartOpen(false)}
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm cursor-pointer"
+            />
+
+            <div className="absolute inset-y-0 left-0 max-w-full flex pr-10">
+              <motion.div 
+                initial={{ x: '-100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '-100%' }}
+                transition={{ type: 'spring', damping: 25, stiffness: 220 }}
+                className="w-screen max-w-md bg-white border-r border-[#E5E5E5] flex flex-col justify-between text-[#333333]"
+              >
+                
+                {/* Cart Header */}
+                <div className="p-6 border-b border-[#E5E5E5] flex items-center justify-between">
+                  <button 
+                    onClick={() => setCartOpen(false)}
+                    className="p-1.5 rounded-md bg-[#FFFFFF] hover:bg-[#E5E5E5] text-[#333333] transition-colors cursor-pointer"
+                    aria-label="إغلاق السلة"
+                  >
+                    <ChevronLeft className="w-5 h-5 rotate-180" />
+                  </button>
+                  <div className="flex items-center gap-2">
+                    <ShoppingBag className="w-5 h-5 text-[#A52A2A]" />
+                    <h3 className="text-lg font-bold font-sans text-[#333333]">سلة طلباتك</h3>
+                  </div>
+                </div>
+
+                {/* Cart Body */}
+                <div className="flex-1 overflow-y-auto p-6 space-y-4">
+                  {cart.length === 0 ? (
+                    <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-12">
+                      <div className="w-20 h-20 bg-[#FFFFFF] border border-[#E5E5E5] text-[#A52A2A] rounded-md flex items-center justify-center">
+                        <ShoppingBag className="w-10 h-10" />
+                      </div>
+                      <div className="space-y-1">
+                        <h4 className="font-bold text-base text-[#333333]">السلة فارغة حالياً</h4>
+                        <p className="text-xs text-[#333333]/50 max-w-xs leading-relaxed">
+                          أضف بعض وجبات الشاورما اللذيذة أو أطباق المندي الملكية المفضلة لديك لتراها هنا.
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-3.5">
+                      {cart.map((item) => (
+                        <div 
+                          key={item.menuItem.id} 
+                          className="p-4 bg-[#FFFFFF] border border-[#E5E5E5] rounded-md flex items-center justify-between gap-4 text-right"
+                        >
+                          <div className="shrink-0 text-left">
+                            <span className="text-[#A52A2A] font-bold font-mono block text-sm">
+                              {(item.menuItem.price * item.quantity).toFixed(2)} RM
+                            </span>
+                            
+                            {/* Quantity Editor */}
+                            <div className="flex items-center gap-2.5 mt-2.5 bg-white rounded-md px-2 py-1 border border-[#E5E5E5]">
+                              <button 
+                                onClick={() => updateQuantity(item.menuItem.id, 1)}
+                                className="text-[#333333]/80 hover:text-[#A52A2A]"
+                              >
+                                <Plus className="w-3.5 h-3.5" />
+                              </button>
+                              <span className="text-xs font-mono font-bold text-[#333333] min-w-[14px] text-center">
+                                {item.quantity}
+                              </span>
+                              <button 
+                                onClick={() => updateQuantity(item.menuItem.id, -1)}
+                                className="text-[#333333]/80 hover:text-red-600"
+                              >
+                                <Minus className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-bold text-sm text-[#333333] truncate">{item.menuItem.name}</h4>
+                            <p className="text-[10px] text-[#333333]/50 truncate mt-0.5 uppercase font-mono">{item.menuItem.englishName}</p>
+                          </div>
+
+                          <div className="w-12 h-12 rounded-md overflow-hidden relative shrink-0 border border-[#E5E5E5]">
+                            <Image 
+                              src={item.menuItem.image} 
+                              alt={item.menuItem.name}
+                              fill
+                              className="object-cover"
+                              referrerPolicy="no-referrer"
+                            />
+                          </div>
+                        </div>
+                      ))}
+
+                      {/* Clear Button */}
+                      <button 
+                        onClick={clearCart}
+                        className="w-full py-2 bg-red-50 hover:bg-red-100/70 border border-red-200 text-red-600 rounded-md text-xs flex items-center justify-center gap-1.5 transition-all mt-6"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>تفريغ محتويات السلة</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Cart Footer */}
+                {cart.length > 0 && (
+                  <div className="p-6 border-t border-[#E5E5E5] bg-[#FFFFFF]">
+                    <div className="flex items-center justify-between mb-4">
+                      <span className="text-xl font-bold font-mono text-[#A52A2A]">{totalCartPrice.toFixed(2)} RM</span>
+                      <span className="text-sm font-semibold text-[#333333]">المجموع الإجمالي</span>
+                    </div>
+
+                    <button 
+                      onClick={handleCheckout}
+                      className="w-full py-4 bg-[#333333] hover:bg-[#A52A2A] text-white font-extrabold rounded-md flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer"
+                    >
+                      <span>تأكيد الطلب عبر الواتساب مباشر</span>
+                      <ChevronRight className="w-4 h-4 rotate-180" />
+                    </button>
+                    <p className="text-[10px] text-center text-[#333333]/55 mt-3 leading-relaxed">
+                      سيتم فتح محادثة مباشرة مع قسم الطلبات لتأكيد طلبك وتفاصيل التوصيل.
+                    </p>
+                  </div>
+                )}
+
+              </motion.div>
+            </div>
+          </div>
+        )}
+      </AnimatePresence>
+
+    </div>
+  );
+}

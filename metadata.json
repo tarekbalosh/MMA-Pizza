@@ -1,0 +1,6 @@
+{
+  "name": "Al-Diwan Arabic Restaurant",
+  "description": "الموقع الرسمي لمطعم الديوان العربي في كوالالمبور، ماليزيا - تجربة طعام شرقية فاخرة تدمج النكهة الأصيلة والضيافة العربية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
