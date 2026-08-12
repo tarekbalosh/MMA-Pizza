@@ -157,7 +157,7 @@ export default function ReviewSlider() {
           </div>
 
           {/* Dots */}
-          <div className="flex items-center gap-2" role="tablist" aria-label="اختيار التقييم">
+          <div className="flex items-center gap-1" role="tablist" aria-label="اختيار التقييم">
             {slides.map((slide, i) => (
               <button
                 key={slide.name}
@@ -166,10 +166,15 @@ export default function ReviewSlider() {
                 aria-selected={i === index}
                 aria-label={`عرض تقييم ${slide.name}`}
                 onClick={() => goTo(i)}
-                className={`h-1.5 rounded-full transition-all duration-500 cursor-pointer ${
-                  i === index ? 'w-7 bg-[#A52A2A]' : 'w-1.5 bg-[#E5E5E5] hover:bg-[#A52A2A]/40'
-                }`}
-              />
+                className="group h-6 min-w-6 px-1 flex items-center justify-center cursor-pointer"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`block h-1.5 rounded-full transition-all duration-500 ${
+                    i === index ? 'w-7 bg-[#A52A2A]' : 'w-1.5 bg-[#E5E5E5] group-hover:bg-[#A52A2A]/40'
+                  }`}
+                />
+              </button>
             ))}
           </div>
         </div>
