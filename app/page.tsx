@@ -16,7 +16,6 @@ import {
   ArrowLeft,
   MessageCircle,
   Award,
-  Star,
   Users,
   Compass,
   ArrowRight
@@ -26,6 +25,10 @@ import { menuItems } from '@/lib/menuData';
 import { useApp } from './providers';
 import TiltCard from '@/components/TiltCard';
 import ImageHover from '@/components/ImageHover';
+import ReviewSlider from '@/components/ReviewSlider';
+
+const ARABIC_WORDS = ['مطعم', 'بركات', 'المدينة'];
+const LATIN_CHARS = 'Berkat Madinah Restaurant'.split('');
 
 export default function Home() {
   const { addToCart, setReservationOpen } = useApp();
@@ -64,13 +67,60 @@ export default function Home() {
             <span>المذاق العربي الأصيل</span>
           </div>
           
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black leading-tight tracking-tight text-white font-sans text-balance" style={{ textShadow: '0px 2px 8px rgba(0,0,0,0.7)' }}>
-            مطعم بركات المدينة
-            <span className="text-white font-bold text-3xl sm:text-4xl md:text-5xl uppercase block mt-3 opacity-95 text-balance" style={{ textShadow: '0px 2px 8px rgba(0,0,0,0.7)' }}>Berkat Madinah Restaurant</span>
+          <h1 className="hero-title-float text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black leading-tight tracking-tight text-white font-sans text-balance">
+            {/* Arabic line: split by WORD (letters must stay connected in Arabic) */}
+            <span className="relative block">
+              <span className="hero-glow-pulse block" style={{ textShadow: '0px 2px 8px rgba(0,0,0,0.75)' }}>
+                {ARABIC_WORDS.map((word, i) => (
+                  <span
+                    key={`ar-${i}`}
+                    className="hero-word"
+                    style={{ animationDelay: `${0.15 + i * 0.18}s` }}
+                  >
+                    {word}
+                    {i < ARABIC_WORDS.length - 1 ? ' ' : ''}
+                  </span>
+                ))}
+              </span>
+              {/* Aligned copy of the same text carrying the endless golden sweep */}
+              <span aria-hidden="true" className="hero-sheen absolute inset-0 block">
+                {ARABIC_WORDS.map((word, i) => (
+                  <span key={`ars-${i}`} className="hero-word-static">
+                    {word}
+                    {i < ARABIC_WORDS.length - 1 ? ' ' : ''}
+                  </span>
+                ))}
+              </span>
+            </span>
+
+            {/* Animated gold rule between the two lines */}
+            <span className="hero-gold-line block h-[2px] w-40 sm:w-56 md:w-72 mx-auto my-4 rounded-full bg-gradient-to-r from-transparent via-[#e9c874] to-transparent" />
+
+            {/* Latin line: split by LETTER */}
+            <span className="relative block text-3xl sm:text-4xl md:text-5xl font-bold uppercase text-balance">
+              <span className="hero-glow-pulse block opacity-95" style={{ textShadow: '0px 2px 8px rgba(0,0,0,0.75)' }}>
+                {LATIN_CHARS.map((char, i) => (
+                  <span
+                    key={`en-${i}`}
+                    className="hero-letter"
+                    style={{ animationDelay: `${0.9 + i * 0.035}s` }}
+                  >
+                    {char === ' ' ? ' ' : char}
+                  </span>
+                ))}
+              </span>
+              <span aria-hidden="true" className="hero-sheen hero-sheen-delayed absolute inset-0 block">
+                {LATIN_CHARS.map((char, i) => (
+                  <span key={`ens-${i}`} className="hero-word-static">
+                    {char === ' ' ? ' ' : char}
+                  </span>
+                ))}
+              </span>
+            </span>
           </h1>
-          
+
           <p className="text-base sm:text-lg md:text-xl text-white/95 max-w-[640px] mx-auto leading-relaxed mt-6 mb-10 text-balance" style={{ textShadow: '0px 2px 8px rgba(0,0,0,0.7)' }}>
-            نرحب بكم في مطعم بركات المدينة، وجهتكم الأولى لأفضل الأطباق العربية الأصيلة. نقدم لكم بكل فخر أشهى أطباق <strong>الشاورما (Shawarma)</strong>، و <strong>مندي الدجاج (Chicken Mandy)</strong>، و <strong>الدجاج المشوي (Roasted Chicken)</strong> المحضر يومياً بأجود المكونات.
+            نرحب بكم في مطعم بركات المدينة، وجهتكم الأولى لأفضل الأطباق العربية الأصيلة. نقدم لكم بكل فخر أشهى أطباق <strong>الشاورما</strong>، و<strong>مندي الدجاج</strong>، و<strong>الدجاج المشوي</strong> المحضر يومياً بأجود المكونات.
           </p>
           
           <div className="flex flex-col sm:flex-row gap-5 justify-center items-center">
@@ -204,37 +254,19 @@ export default function Home() {
         </section>
 
         {/* SERENE TESTIMONIAL & AMBIANCE ACCENT */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center text-right">
-          
-          {/* Guest review block */}
-          <div className="bg-white rounded-md p-8 border border-[#E5E5E5] hover:border-[#A52A2A]/40 flex flex-col justify-between h-full card-shadow hover:shadow-2xl hover:shadow-[#A52A2A]/5 transition-all duration-500 space-y-6">
-            <div className="space-y-3">
-              <div className="flex gap-0.5 justify-end text-[#A52A2A]">
-                <Star className="w-3.5 h-3.5 fill-[#A52A2A]" />
-                <Star className="w-3.5 h-3.5 fill-[#A52A2A]" />
-                <Star className="w-3.5 h-3.5 fill-[#A52A2A]" />
-                <Star className="w-3.5 h-3.5 fill-[#A52A2A]" />
-                <Star className="w-3.5 h-3.5 fill-[#A52A2A]" />
-              </div>
-              <p className="text-base sm:text-lg text-[#333333]/85 leading-relaxed italic">
-                &quot;أجواء غاية في الهدوء والجمال، المندي مطهو بمهارة فائقة تذكرني ببيتنا في الرياض. الشاورما هنا مخبوزة على صاج ساخن وطازج وهو ما يجعله فريداً تماماً في كوالالمبور.&quot;
-              </p>
-            </div>
-            
-            <div className="pt-4 border-t border-[#E5E5E5] flex items-center gap-2 justify-end">
-              <div className="text-right">
-                <p className="font-extrabold text-base text-[#333333]">عبدالعزيز العتيبي</p>
-                <p className="text-sm text-[#333333]/50">سائح من المملكة العربية السعودية</p>
-              </div>
-            </div>
+        <section className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center text-right">
+
+          {/* Guest reviews slider (Google screenshots) */}
+          <div className="md:col-span-7">
+            <ReviewSlider />
           </div>
 
           {/* Quick Location & Map Accent */}
           <a
-            href="https://www.google.com/maps/place/Berkat+Madinah+Restaurant+%D8%B4%D8%A7%D9%88%D8%B1%D9%85%D8%A7+%D8%A7%D9%84%D8%A8%D8%B1%D9%83%D8%A9%E2%80%AD/@3.1506931,101.7504137,17z/data=!4m15!1m8!3m7!1s0x31cc373c417ec641:0xac7482cf19997b5b!2zQmVya2F0IE1hZGluYWggUmVzdGF1cmFudCDYtNin2YjYsdmF2Kcg2KfZhNio2LHZg9ip!8m2!3d3.1506931!4d101.7504137!10e9!16s%2Fg%2F11fpjdqgpc!3m5!1s0x31cc373c417ec641:0xac7482cf19997b5b!8m2!3d3.1506931!4d101.7504137!16s%2Fg%2F11fpjdqgpc?entry=ttu&g_ep=EgoyMDI2MDgwNS4xIKXMDSoASAFQAw%3D%3D"
+            href="https://www.google.com/maps/search/?api=1&query=15_L1%2C+Persiaran+Putra+Sulaiman%2C+68000+Ampang+Jaya%2C+Selangor"
             target="_blank"
             rel="noreferrer"
-            className="bg-[#333333] rounded-md border border-[#A52A2A]/20 hover:border-[#A52A2A]/60 overflow-hidden relative flex flex-col justify-end min-h-[220px] p-8 text-right shadow-lg hover:shadow-2xl hover:shadow-[#A52A2A]/10 transition-all duration-500 text-white group"
+            className="md:col-span-5 bg-[#333333] rounded-md border border-[#A52A2A]/20 hover:border-[#A52A2A]/60 overflow-hidden relative flex flex-col justify-end min-h-[280px] p-8 text-right shadow-lg hover:shadow-2xl hover:shadow-[#A52A2A]/10 transition-all duration-500 text-white group"
           >
             <div className="absolute inset-0 z-0">
               <Image 
@@ -251,9 +283,9 @@ export default function Home() {
               <div className="w-8 h-8 bg-white/10 rounded-md flex items-center justify-center mb-1 text-[#A52A2A]">
                 <MapPin className="w-4 h-4 animate-bounce" />
               </div>
-              <h4 className="font-extrabold text-base sm:text-lg text-white">موقعنا المتميز في كوالالمبور</h4>
+              <h4 className="font-extrabold text-base sm:text-lg text-white">موقعنا المتميز في أمبانج جايا</h4>
               <p className="text-sm sm:text-base text-white/80 leading-relaxed">
-                شارع بوكيت بينتانج الشهير، بالقرب من مجمع بافليون الفاخر. نرحب بكم يومياً من الساعة 11:00 صباحاً حتى 2:00 بعد منتصف الليل.
+                15_L1, Persiaran Putra Sulaiman, 68000 Ampang Jaya, Selangor. نرحب بكم يومياً من الساعة 11:00 صباحاً حتى 2:00 بعد منتصف الليل.
               </p>
               <div className="inline-flex items-center gap-1.5 text-xs text-[#A52A2A] font-bold mt-2">
                 <span>فتح موقعنا على خرائط Google</span>

@@ -55,6 +55,23 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
   const [resGuests, setResGuests] = useState('2');
   const [resDate, setResDate] = useState('');
   const [resTime, setResTime] = useState('19:30');
+  const [resNotes, setResNotes] = useState('');
+
+  // Generate list of allowed times (every 30 minutes between 11:00 and 23:00)
+  const timeOptions = (() => {
+    const opts: string[] = [];
+    const start = 11 * 60; // minutes
+    const end = 23 * 60; // minutes
+    for (let m = start; m <= end; m += 30) {
+      const h = Math.floor(m / 60);
+      const mm = m % 60 === 0 ? '00' : '30';
+      opts.push(`${String(h).padStart(2, '0')}:${mm}`);
+    }
+    return opts;
+  })();
+
+  // Today's date for `min` on date input to prevent past dates
+  const today = new Date().toISOString().split('T')[0];
 
   // Update KL Time & Scroll Event
   useEffect(() => {
@@ -65,7 +82,7 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
 
     const updateTime = () => {
       const now = new Date();
-      const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', hour12: true });
+      const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', hour12: true }).replace('ص', 'م');
       setKlTime(timeStr);
     };
 
@@ -90,25 +107,72 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
     });
     
     message += `\n💵 *المجموع الإجمالي:* ${totalCartPrice.toFixed(2)} RM\n`;
-    message += `📍 *موقع التوصيل:* يرجى تحديد موقع التوصيل (كوالالمبور)\n`;
+    message += `📍 *موقع التوصيل:* يرجى تحديد موقع التوصيل (أمبانج جايا / سيلانجور)\n`;
     message += `📱 تم الطلب من خلال الموقع الإلكتروني الفاخر للمطعم.`;
 
     const encodedMessage = encodeURIComponent(message);
-    const whatsappUrl = `https://wa.me/601139999999?text=${encodedMessage}`;
+    const whatsappUrl = `https://wa.me/601169397149?text=${encodedMessage}`;
     window.open(whatsappUrl, '_blank');
   };
 
-  // Submit table reservation
+  // Submit table reservation (send via WhatsApp)
   const handleReservationSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!resName || !resPhone || !resDate) return;
-    
-    setBookingCode(`AL-DIWAN-${Math.floor(1000 + Math.random() * 9000)}`);
+
+    // Build WhatsApp message with reservation details
+    let message = `🍽️ طلب حجز طاولة - Berkat Madinah\n\n`;
+    message += `الاسم: ${resName}\n`;
+    message += `الهاتف (WhatsApp): ${resPhone}\n`;
+    message += `عدد الأفراد: ${resGuests}\n`;
+    message += `التاريخ: ${resDate}\n`;
+    message += `الوقت: ${resTime}\n`;
+    if (resNotes) message += `ملاحظات: ${resNotes}\n`;
+    message += `\n(تم إرسال الطلب من خلال موقع Berkat Madinah. الرجاء تأكيد الحجز.)`;
+
+    const encoded = encodeURIComponent(message);
+    // Business WhatsApp number (updated)
+    const businessNumber = '601169397149';
+    const whatsappUrl = `https://wa.me/${businessNumber}?text=${encoded}`;
+    window.open(whatsappUrl, '_blank');
+
+    // Show in-app confirmation that request was sent
     setReservationSuccess(true);
   };
 
+  // Lock page scroll & allow ESC to close while the mobile drawer is open
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleKey);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [mobileMenuOpen]);
+
+  // Close the drawer whenever the route changes
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
   // Helper to determine if link is active
   const isActive = (path: string) => pathname === path;
+
+  // Mobile drawer links (kept in one place so the stagger stays in order)
+  const mobileLinks = [
+    { href: '/', label: 'الرئيسية' },
+    { href: '/menu', label: 'المنيو الكامل' },
+    { href: '/about', label: 'قصتنا وتراثنا' },
+    { href: '/contact', label: 'تواصل معنا' }
+  ];
 
   // Header should be dark only when on the home page (dark hero) and not scrolled
   const isDarkHeader = pathname === '/' && !scrolled;
@@ -231,13 +295,22 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
             </button>
 
             {/* Mobile Menu Icon */}
-            <button 
+            <button
               id="btn-mobile-menu"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className={`md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md cursor-pointer border ${isDarkHeader ? 'bg-white/10 border-white/20 text-white backdrop-blur-sm' : 'bg-[#E5E5E5] border-[#E5E5E5] text-[#333333]'}`}
+              className={`md:hidden relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md cursor-pointer border transition-all duration-300 active:scale-90 ${
+                mobileMenuOpen
+                  ? 'bg-[#A52A2A] border-[#A52A2A] text-white shadow-md shadow-[#A52A2A]/25'
+                  : isDarkHeader
+                    ? 'bg-white/10 border-white/20 text-white backdrop-blur-sm hover:bg-white/20'
+                    : 'bg-[#E5E5E5] border-[#E5E5E5] text-[#333333] hover:bg-[#E5E5E5]/70'
+              }`}
               aria-label="القائمة"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-drawer"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <MenuIcon className="w-5 h-5" />}
+              <MenuIcon className={`w-5 h-5 absolute menu-icon ${mobileMenuOpen ? 'menu-icon-hidden' : 'menu-icon-shown'}`} />
+              <X className={`w-5 h-5 absolute menu-icon ${mobileMenuOpen ? 'menu-icon-shown' : 'menu-icon-hidden'}`} />
             </button>
           </div>
         </div>
@@ -245,59 +318,75 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
 
       {/* MOBILE NAV DRAWER */}
       <>
-        {mobileMenuOpen && (
-          <div className="fixed inset-x-0 top-[76px] z-40 bg-[#FFFFFF] border-b border-[#E5E5E5] p-6 md:hidden shadow-2xl">
-            <nav className="flex flex-col gap-4 text-base font-semibold text-right">
-              <Link 
-                href="/" 
-                onClick={() => setMobileMenuOpen(false)}
-                className={`py-3 border-b border-[#E5E5E5] transition-colors ${isActive('/') ? 'text-[#A52A2A]' : 'text-[#333333] hover:text-[#A52A2A]'}`}
-              >
-                الرئيسية
-              </Link>
-              <Link 
-                href="/menu" 
-                onClick={() => setMobileMenuOpen(false)}
-                className={`py-3 border-b border-[#E5E5E5] transition-colors ${isActive('/menu') ? 'text-[#A52A2A]' : 'text-[#333333] hover:text-[#A52A2A]'}`}
-              >
-                المنيو الكامل
-              </Link>
-              <Link 
-                href="/about" 
-                onClick={() => setMobileMenuOpen(false)}
-                className={`py-3 border-b border-[#E5E5E5] transition-colors ${isActive('/about') ? 'text-[#A52A2A]' : 'text-[#333333] hover:text-[#A52A2A]'}`}
-              >
-                قصتنا وتراثنا
-              </Link>
-              <Link 
-                href="/contact" 
-                onClick={() => setMobileMenuOpen(false)}
-                className={`py-3 border-b border-[#E5E5E5] transition-colors ${isActive('/contact') ? 'text-[#A52A2A]' : 'text-[#333333] hover:text-[#A52A2A]'}`}
-              >
-                تواصل معنا
-              </Link>
-              
-              <div className="pt-4 flex flex-col gap-3">
-                <button 
+        {/* Backdrop — fades in behind the panel and closes it on tap */}
+        <div
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden="true"
+          className={`fixed inset-0 z-30 bg-[#2A180E]/45 backdrop-blur-[2px] md:hidden mobile-drawer-backdrop ${
+            mobileMenuOpen ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
+          }`}
+        />
+
+        <div
+          id="mobile-nav-drawer"
+          dir="rtl"
+          className={`fixed inset-x-0 z-40 md:hidden mobile-drawer ${
+            mobileMenuOpen ? 'mobile-drawer-open' : 'mobile-drawer-closed'
+          } ${scrolled ? 'top-[72px]' : 'top-[92px]'}`}
+        >
+          <div className="mx-3 rounded-b-2xl bg-white/95 backdrop-blur-xl border border-t-0 border-[#E5E5E5] shadow-[0_24px_50px_-18px_rgba(42,24,14,0.45)] overflow-hidden">
+
+            {/* Thin brand gradient rule across the top edge */}
+            <div className="h-[3px] bg-gradient-to-l from-[#3F5A36] via-[#A52A2A] to-[#3F5A36]" />
+
+            <nav className="flex flex-col px-5 pt-2 pb-5 text-base font-semibold text-right">
+              {mobileLinks.map((link, i) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  style={{ '--stagger': `${90 + i * 55}ms` } as React.CSSProperties}
+                  className={`mobile-drawer-item group relative py-3.5 border-b border-[#E5E5E5] flex items-center justify-between transition-colors ${
+                    isActive(link.href) ? 'is-active text-[#A52A2A]' : 'text-[#333333] hover:text-[#A52A2A]'
+                  }`}
+                >
+                  <ChevronLeft
+                    className={`w-4 h-4 shrink-0 transition-all duration-300 ${
+                      isActive(link.href)
+                        ? 'opacity-100 text-[#A52A2A]'
+                        : 'opacity-0 -translate-x-1 group-hover:opacity-60 group-hover:translate-x-0'
+                    }`}
+                  />
+                  <span>{link.label}</span>
+                  <span className="drawer-underline absolute bottom-[-1px] right-0 left-0 h-[2px] bg-[#A52A2A]" />
+                </Link>
+              ))}
+
+              <div className="pt-5 flex flex-col gap-3">
+                <button
                   onClick={() => {
                     setMobileMenuOpen(false);
                     setReservationOpen(true);
                   }}
-                  className="w-full py-3 bg-[#333333] hover:bg-[#A52A2A] text-white font-bold rounded-md text-center shadow-lg transition-colors"
+                  style={{ '--stagger': `${90 + mobileLinks.length * 55}ms` } as React.CSSProperties}
+                  className="mobile-drawer-item w-full py-3.5 bg-[#333333] hover:bg-[#A52A2A] text-white font-bold rounded-xl text-center shadow-lg shadow-[#333333]/20 transition-colors active:scale-[0.98]"
                 >
                   احجز طاولتك الآن
                 </button>
-                
+
                 {klTime && (
-                  <div className="flex items-center justify-center gap-2 py-2 text-sm text-[#333333]/70">
-                    <span className="w-2 h-2 rounded-md bg-[#A52A2A] animate-pulse" />
+                  <div
+                    style={{ '--stagger': `${90 + (mobileLinks.length + 1) * 55}ms` } as React.CSSProperties}
+                    className="mobile-drawer-item flex items-center justify-center gap-2 py-1 text-sm text-[#333333]/70"
+                  >
+                    <span className="w-2 h-2 rounded-full bg-[#A52A2A] animate-pulse" />
                     <span>كوالالمبور: {klTime}</span>
                   </div>
                 )}
               </div>
             </nav>
           </div>
-        )}
+        </div>
       </>
 
       {/* RENDER ACTIVE PAGE */}
@@ -321,7 +410,7 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                 <span className="text-2xl font-black text-white font-sans uppercase">Berkat <span className="text-[#A52A2A]">Madinah</span></span>
               </div>
               <p className="text-xs text-[#FFFFFF]/70 max-w-sm leading-relaxed">
-                مطعم ومخبز الأكلات الشرقية الفاخرة الأصيلة في ماليزيا. ندمج شغف الطهي الشامي والمندي اليمني الأصيل لتقديم أبهى تجربة لعملائنا في كوالالمبور.
+                مطعم ومخبز الأكلات الشرقية الفاخرة الأصيلة في ماليزيا. ندمج شغف الطهي الشامي والمندي اليمني الأصيل لتقديم أبهى تجربة لعملائنا في أمبانج جايا وكوالالمبور.
               </p>
             </div>
 
@@ -358,14 +447,14 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
             <div onClick={() => { setReservationOpen(false); setReservationSuccess(false); }} className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
 
             {/* Modal Body */}
-            <div className="relative w-full max-w-md bg-white border border-[#E5E5E5] rounded-md overflow-hidden shadow-2xl p-6 sm:p-8 text-right z-10 text-[#333333]">
+            <div dir="rtl" className="relative w-full max-w-md bg-white border border-[#E5E5E5] rounded-md overflow-hidden shadow-2xl pt-12 px-6 pb-6 sm:pt-12 sm:px-8 sm:pb-8 text-right z-10 text-[#333333]">
               
               <button 
                 onClick={() => {
                   setReservationOpen(false);
                   setReservationSuccess(false);
                 }}
-                className="absolute top-4 left-4 p-2 rounded-md bg-[#FFFFFF] hover:bg-[#E5E5E5] text-[#333333]/70 hover:text-[#333333] transition-colors cursor-pointer"
+                className="absolute top-4 right-4 p-2 rounded-md bg-[#FFFFFF] hover:bg-[#E5E5E5] text-[#333333]/70 hover:text-[#333333] transition-colors cursor-pointer"
                 aria-label="إغلاق"
               >
                 <X className="w-4 h-4" />
@@ -375,7 +464,7 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                 <Calendar className="w-5 h-5 text-[#A52A2A]" />
                 <h3 className="text-xl font-bold font-sans text-[#333333]">حجز طاولة فاخرة</h3>
               </div>
-              <p className="text-xs text-[#333333]/60 mb-6 leading-relaxed">احجز مكانك مسبقاً للاستمتاع بأرقى الجلسات العربية والخدمات الملكية المميزة مع عائلتك أو أصدقائك في بوكيت بينتانج.</p>
+              <p className="text-xs text-[#333333]/60 mb-6 leading-relaxed">احجز مكانك مسبقاً للاستمتاع بأرقى الجلسات العربية والخدمات الملكية المميزة مع عائلتك أو أصدقائك في أمبانج جايا.</p>
 
               {reservationSuccess ? (
                 <div className="py-8 text-center flex flex-col items-center justify-center space-y-4">
@@ -383,9 +472,9 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                     <Check className="w-8 h-8" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-xl text-[#333333]">تم طلب الحجز بنجاح!</h4>
-                    <p className="text-sm text-[#A52A2A] mt-2">رقم الحجز الخاص بك: <strong className="font-mono bg-[#FFFFFF] px-2.5 py-1 rounded border border-[#E5E5E5] text-base">{bookingCode}</strong></p>
-                    <p className="text-xs text-[#333333]/50 mt-2.5 leading-relaxed">لقد قمنا بتنسيق حجزك وسوف نتصل بك لتأكيد الطاولة المفضلة لديك.</p>
+                    <h4 className="font-bold text-xl text-[#333333]">تم إرسال طلب الحجز</h4>
+                    <p className="text-sm text-[#A52A2A] mt-2">لقد أرسلنا طلبك عبر واتساب إلى المطعم.</p>
+                    <p className="text-xs text-[#333333]/50 mt-2.5 leading-relaxed">استلمنا طلبك، سنعاود التواصل معك خلال 15 دقيقة لتأكيد الحجز. نحتفظ بالطاولة لمدة 15 دقيقة من موعد الحجز.</p>
                   </div>
                   <button 
                     onClick={() => {
@@ -443,14 +532,17 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                     </div>
                     <div>
                       <label htmlFor="res-time" className="block text-xs text-[#333333]/70 mb-1">توقيت الحجز</label>
-                      <input 
+                      <select
                         id="res-time"
-                        type="time" 
                         required
                         value={resTime}
                         onChange={(e) => setResTime(e.target.value)}
                         className="w-full bg-[#FFFFFF] border border-[#E5E5E5] rounded-md px-4 py-3 text-sm text-[#333333] focus:border-[#A52A2A] focus:outline-none text-right transition-colors"
-                      />
+                      >
+                        {timeOptions.map((t) => (
+                          <option key={t} value={t}>{t}</option>
+                        ))}
+                      </select>
                     </div>
                   </div>
 
@@ -460,8 +552,21 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                       id="res-date"
                       type="date" 
                       required
+                      min={today}
                       value={resDate}
                       onChange={(e) => setResDate(e.target.value)}
+                      className="w-full bg-[#FFFFFF] border border-[#E5E5E5] rounded-md px-4 py-3 text-sm text-[#333333] focus:border-[#A52A2A] focus:outline-none text-right transition-colors"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="res-notes" className="block text-xs text-[#333333]/70 mb-1">ملاحظات (مناسبة خاصة، كرسي أطفال، حساسية طعام)</label>
+                    <input
+                      id="res-notes"
+                      type="text"
+                      value={resNotes}
+                      onChange={(e) => setResNotes(e.target.value)}
+                      placeholder="مثال: طاولة بالقرب من النافذة، بدون فستق"
                       className="w-full bg-[#FFFFFF] border border-[#E5E5E5] rounded-md px-4 py-3 text-sm text-[#333333] focus:border-[#A52A2A] focus:outline-none text-right transition-colors"
                     />
                   </div>
@@ -470,7 +575,7 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                     type="submit"
                     className="w-full py-3.5 bg-[#333333] hover:bg-[#A52A2A] text-white font-extrabold rounded-md text-center shadow-lg transition-all cursor-pointer"
                   >
-                    تأكيد حجز الطاولة
+                    إرسال طلب الحجز عبر واتساب
                   </button>
                 </form>
               )}

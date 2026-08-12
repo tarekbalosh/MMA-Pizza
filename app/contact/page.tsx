@@ -28,7 +28,7 @@ export default function ContactPage() {
     // Build elegant WhatsApp message and redirect
     const formattedText = `📧 *رسالة تواصل واستفسار من الموقع* 📧\n\n👤 *الاسم الكريم:* ${name}\n📱 *رقم الهاتف:* ${phone}\n💬 *الرسالة:*\n${message}`;
     const encoded = encodeURIComponent(formattedText);
-    const whatsappUrl = `https://wa.me/601139999999?text=${encoded}`;
+    const whatsappUrl = `https://wa.me/601169397149?text=${encoded}`;
     
     window.open(whatsappUrl, '_blank');
 
@@ -142,8 +142,8 @@ export default function ContactPage() {
                 <div className="flex items-center gap-3.5 justify-end">
                   <div className="text-right">
                     <span className="text-[10px] text-[#333333]/50 block">رقم الهاتف والحجز المباشر</span>
-                    <a href="tel:+601139999999" className="text-sm font-bold font-mono text-[#333333] hover:underline block py-1" dir="ltr">
-                      +60 11 3999 9999
+                    <a href="tel:+601169397149" className="text-sm font-bold font-mono text-[#333333] hover:underline block py-1" dir="ltr">
+                      +60 11 6937 149
                     </a>
                   </div>
                   <div className="w-8 h-8 bg-[#FFFFFF] border border-[#E5E5E5] rounded-md flex items-center justify-center text-[#A52A2A]">
@@ -165,12 +165,12 @@ export default function ContactPage() {
                   <div className="text-right">
                     <span className="text-[10px] text-[#333333]/50 block">عنوان المطعم</span>
                     <a
-                      href="https://www.google.com/maps/place/Berkat+Madinah+Restaurant+%D8%B4%D8%A7%D9%88%D8%B1%D9%85%D8%A7+%D8%A7%D9%84%D8%A8%D8%B1%D9%83%D8%A9%E2%80%AD/@3.1506931,101.7504137,17z/data=!4m15!1m8!3m7!1s0x31cc373c417ec641:0xac7482cf19997b5b!2zQmVya2F0IE1hZGluYWggUmVzdGF1cmFudCDYtNin2YjYsdmF2Kcg2KfZhNio2LHZg9ip!8m2!3d3.1506931!4d101.7504137!10e9!16s%2Fg%2F11fpjdqgpc!3m5!1s0x31cc373c417ec641:0xac7482cf19997b5b!8m2!3d3.1506931!4d101.7504137!16s%2Fg%2F11fpjdqgpc?entry=ttu&g_ep=EgoyMDI2MDgwNS4xIKXMDSoASAFQAw%3D%3D"
+                      href="https://www.google.com/maps/search/?api=1&query=15_L1%2C+Persiaran+Putra+Sulaiman%2C+68000+Ampang+Jaya%2C+Selangor"
                       target="_blank"
                       rel="noreferrer"
                       className="text-xs text-[#333333] leading-relaxed hover:text-[#A52A2A] underline"
                     >
-                      Berkat Madinah Restaurant، شارع بوكيت بينتانج، كوالالمبور
+                      Berkat Madinah Restaurant، 15_L1, Persiaran Putra Sulaiman, 68000 Ampang Jaya, Selangor
                     </a>
                   </div>
                   <div className="w-8 h-8 bg-[#FFFFFF] border border-[#E5E5E5] rounded-md flex items-center justify-center text-[#A52A2A]">
@@ -183,7 +183,7 @@ export default function ContactPage() {
 
             {/* Google Map Representation Card */}
             <a
-              href="https://www.google.com/maps/place/Berkat+Madinah+Restaurant+%D8%B4%D8%A7%D9%88%D8%B1%D9%85%D8%A7+%D8%A7%D9%84%D8%A8%D8%B1%D9%83%D8%A9%E2%80%AD/@3.1506931,101.7504137,17z/data=!4m15!1m8!3m7!1s0x31cc373c417ec641:0xac7482cf19997b5b!2zQmVya2F0IE1hZGluYWggUmVzdGF1cmFudCDYtNin2YjYsdmF2Kcg2KfZhNio2LHZg9ip!8m2!3d3.1506931!4d101.7504137!10e9!16s%2Fg%2F11fpjdqgpc!3m5!1s0x31cc373c417ec641:0xac7482cf19997b5b!8m2!3d3.1506931!4d101.7504137!16s%2Fg%2F11fpjdqgpc?entry=ttu&g_ep=EgoyMDI2MDgwNS4xIKXMDSoASAFQAw%3D%3D"
+              href="https://www.google.com/maps/search/?api=1&query=15_L1%2C+Persiaran+Putra+Sulaiman%2C+68000+Ampang+Jaya%2C+Selangor"
               target="_blank"
               rel="noreferrer"
               className="bg-[#333333] rounded-md border border-[#A52A2A]/20 overflow-hidden relative flex flex-col justify-end min-h-[220px] p-6 text-right shadow-xl hover:border-[#A52A2A]/60 hover:shadow-2xl hover:shadow-[#A52A2A]/10 transition-all duration-500 text-white"
@@ -191,7 +191,7 @@ export default function ContactPage() {
               <div className="absolute inset-0 z-0">
                 <Image 
                   src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=50"
-                  alt="Kuala Lumpur Bukit Bintang map representation backdrop"
+                  alt="Ampang Jaya Selangor map representation backdrop"
                   fill
                   quality={50}
                   sizes="(max-width: 768px) 100vw, 50vw"

@@ -16,8 +16,8 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-  title: 'Berkat Madinah Restaurant | Authentic Arabic Cuisine in Kuala Lumpur',
-  description: 'Official website for Berkat Madinah Restaurant in Kuala Lumpur. Serving the best Shawarma, Chicken Mandy, and Roasted Chicken in a casual and authentic environment.',
+  title: 'Berkat Madinah Restaurant | Authentic Arabic Cuisine in Ampang Jaya',
+  description: 'Official website for Berkat Madinah Restaurant at 15_L1, Persiaran Putra Sulaiman, 68000 Ampang Jaya, Selangor. Serving the best Shawarma, Chicken Mandy, and Roasted Chicken in a casual and authentic environment.',
 };
 
 export default function RootLayout({children}: {children: React.ReactNode}) {
