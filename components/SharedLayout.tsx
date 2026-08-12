@@ -289,7 +289,7 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
             <button 
               id="btn-reserve-header"
               onClick={() => setReservationOpen(true)}
-              className={`hidden sm:inline-flex px-5 py-2.5 font-bold rounded-md text-sm transition-all shadow-md cursor-pointer border ${isDarkHeader ? 'bg-white text-[#333333] hover:bg-[#A52A2A] hover:text-white border-transparent' : 'bg-[#333333] border-[#A52A2A]/50 text-white hover:bg-[#A52A2A] hover:border-transparent'}`}
+              className={`hidden sm:inline-flex px-5 py-2.5 font-bold rounded-md text-sm transition-all duration-300 shadow-md cursor-pointer border bg-[#A52A2A] text-white hover:bg-[#3F5A36] active:scale-95 ${isDarkHeader ? 'border-white/25 hover:border-white/40 shadow-black/25' : 'border-[#A52A2A] hover:border-[#3F5A36] shadow-[#A52A2A]/25'}`}
             >
               احجز طاولتك
             </button>
@@ -369,7 +369,7 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                     setReservationOpen(true);
                   }}
                   style={{ '--stagger': `${90 + mobileLinks.length * 55}ms` } as React.CSSProperties}
-                  className="mobile-drawer-item w-full py-3.5 bg-[#333333] hover:bg-[#A52A2A] text-white font-bold rounded-xl text-center shadow-lg shadow-[#333333]/20 transition-colors active:scale-[0.98]"
+                  className="mobile-drawer-item drawer-cta w-full py-3.5 bg-[#A52A2A] hover:bg-[#3F5A36] active:bg-[#3F5A36] text-white font-bold rounded-xl text-center shadow-lg shadow-[#A52A2A]/25 transition-colors"
                 >
                   احجز طاولتك الآن
                 </button>

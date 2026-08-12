@@ -278,6 +278,14 @@
   transition-delay: 0ms;
 }
 
+/* Press feedback for the reservation CTA — declared here because the
+   stagger rule above already owns `transform` on drawer items */
+.mobile-drawer-open .mobile-drawer-item.drawer-cta:active {
+  transform: scale(0.97);
+  transition-delay: 0ms;
+  transition-duration: 120ms;
+}
+
 /* Thin brand rule that draws itself under each link on tap / hover */
 .mobile-drawer-item .drawer-underline {
   transform: scaleX(0);
