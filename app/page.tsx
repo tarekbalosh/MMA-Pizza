@@ -28,7 +28,14 @@ import ImageHover from '@/components/ImageHover';
 import ReviewSlider from '@/components/ReviewSlider';
 
 const ARABIC_WORDS = ['مطعم', 'بركات', 'المدينة'];
-const LATIN_CHARS = 'Berkat Madinah Restaurant'.split('');
+// Split by word first, then by letter, so a word never breaks across two lines
+const LATIN_WORDS = 'Berkat Madinah Restaurant'.split(' ');
+let latinCharOffset = 0;
+const LATIN_WORD_CHARS = LATIN_WORDS.map((word) => {
+  const chars = word.split('').map((char, i) => ({ char, index: latinCharOffset + i }));
+  latinCharOffset += word.length + 1; // +1 keeps the space in the delay cadence
+  return chars;
+});
 
 export default function Home() {
   const { addToCart, setReservationOpen } = useApp();
@@ -69,7 +76,7 @@ export default function Home() {
           
           <h1 className="hero-title-float text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black leading-tight tracking-tight text-white font-sans text-balance">
             {/* Arabic line: split by WORD (letters must stay connected in Arabic) */}
-            <span className="relative block">
+            <span dir="rtl" className="relative block">
               <span className="hero-glow-pulse block" style={{ textShadow: '0px 2px 8px rgba(0,0,0,0.75)' }}>
                 {ARABIC_WORDS.map((word, i) => (
                   <span
@@ -96,24 +103,38 @@ export default function Home() {
             {/* Animated gold rule between the two lines */}
             <span className="hero-gold-line block h-[2px] w-40 sm:w-56 md:w-72 mx-auto my-4 rounded-full bg-gradient-to-r from-transparent via-[#e9c874] to-transparent" />
 
-            {/* Latin line: split by LETTER */}
+            {/* Latin line: split by WORD, then by LETTER, so no word breaks mid-air */}
             <span className="relative block text-3xl sm:text-4xl md:text-5xl font-bold uppercase text-balance">
               <span className="hero-glow-pulse block opacity-95" style={{ textShadow: '0px 2px 8px rgba(0,0,0,0.75)' }}>
-                {LATIN_CHARS.map((char, i) => (
-                  <span
-                    key={`en-${i}`}
-                    className="hero-letter"
-                    style={{ animationDelay: `${0.9 + i * 0.035}s` }}
-                  >
-                    {char === ' ' ? ' ' : char}
-                  </span>
+                {LATIN_WORD_CHARS.map((chars, w) => (
+                  <React.Fragment key={`enw-${w}`}>
+                    <span className="inline-block whitespace-nowrap">
+                      {chars.map(({ char, index }) => (
+                        <span
+                          key={`en-${index}`}
+                          className="hero-letter"
+                          style={{ animationDelay: `${0.9 + index * 0.035}s` }}
+                        >
+                          {char}
+                        </span>
+                      ))}
+                    </span>
+                    {w < LATIN_WORD_CHARS.length - 1 ? ' ' : ''}
+                  </React.Fragment>
                 ))}
               </span>
               <span aria-hidden="true" className="hero-sheen hero-sheen-delayed absolute inset-0 block">
-                {LATIN_CHARS.map((char, i) => (
-                  <span key={`ens-${i}`} className="hero-word-static">
-                    {char === ' ' ? ' ' : char}
-                  </span>
+                {LATIN_WORD_CHARS.map((chars, w) => (
+                  <React.Fragment key={`ensw-${w}`}>
+                    <span className="inline-block whitespace-nowrap">
+                      {chars.map(({ char, index }) => (
+                        <span key={`ens-${index}`} className="hero-word-static">
+                          {char}
+                        </span>
+                      ))}
+                    </span>
+                    {w < LATIN_WORD_CHARS.length - 1 ? ' ' : ''}
+                  </React.Fragment>
                 ))}
               </span>
             </span>
@@ -140,7 +161,7 @@ export default function Home() {
         </div>
 
         {/* Floating Scroll Indicator */}
-        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex flex-col items-center gap-2 z-20 cursor-pointer" onClick={() => {
+        <div className="hidden sm:flex absolute bottom-8 left-1/2 transform -translate-x-1/2 flex-col items-center gap-2 z-20 cursor-pointer" onClick={() => {
             const nextSection = document.getElementById('philosophy-section');
             if (nextSection) {
               nextSection.scrollIntoView({ behavior: 'smooth' });
@@ -184,7 +205,7 @@ export default function Home() {
               في مطعم بركات المدينة، لا نؤمن بأنصاف الحلول. لحومنا ودواجننا تأتي طازجة يومياً من مزارع حلال معتمدة، وتُتبل في مطابخنا لأكثر من ٢٤ ساعة باستخدام مزيج من بهارات حضرموت والشام العتيقة. نخبز خبز الصاج والمعجنات دقيقة بدقيقة فور استلام طلبكم في أفراننا الحجرية المشتعلة بالحطب والضيافة.
             </p>
 
-              <div className="pt-3 flex flex-wrap gap-6 justify-end text-xs text-[#333333]/80 font-bold">
+              <div dir="rtl" className="pt-3 flex flex-wrap gap-6 justify-start text-xs text-[#333333]/80 font-bold">
                 <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#A52A2A]" /> لحوم طازجة يومياً</span>
                 <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#A52A2A]" /> خبز صاج حار دقيقة بدقيقة</span>
                 <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#A52A2A]" /> حلال معتمد بنسبة 100%</span>
@@ -199,7 +220,7 @@ export default function Home() {
           <div className="max-w-xl ml-auto">
             <span className="text-xs font-bold text-[#A52A2A] tracking-wider uppercase block mb-1">روائع مختارة بعناية</span>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-[#333333]">الأطباق الأكثر شعبية وطلباً</h2>
-            <p className="text-sm sm:text-base text-[#333333]/75 mt-1.5">ذق روعة مندي الدجاج الملكي المدخن، شاورما الصاج المقرمشة، ومنسف لحم حنيذ الذي يذوب في الفم.</p>
+            <p className="text-sm sm:text-base text-[#333333]/75 mt-1.5">أكثر أصنافنا طلباً من شاورما الدجاج والدجاج المشوي والكرسبي.</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -216,7 +237,7 @@ export default function Home() {
                     alt={item.name}
                   />
                   {item.tag && (
-                    <span className="absolute top-3 right-3 z-10 pointer-events-none px-2 py-0.5 text-[9px] font-bold bg-[#A52A2A] text-white rounded-md shadow-sm">
+                    <span className="absolute top-3 right-3 z-10 pointer-events-none whitespace-nowrap px-2 py-0.5 text-[9px] font-bold bg-[#A52A2A] text-white rounded-md shadow-sm">
                       {item.tag}
                     </span>
                   )}
@@ -229,8 +250,7 @@ export default function Home() {
                       <span className="text-[#A52A2A] font-bold text-base font-mono">{item.price.toFixed(2)} RM</span>
                       <h3 className="font-extrabold text-base sm:text-lg text-[#333333] group-hover:text-[#A52A2A] transition-colors">{item.name}</h3>
                     </div>
-                    <p className="text-sm sm:text-base text-[#333333]/70 leading-relaxed line-clamp-2 mt-1">{item.description}</p>
-                    <p className="text-xs text-[#333333]/75 leading-relaxed line-clamp-2">{item.description}</p>
+                    <p className="text-xs sm:text-sm text-[#333333]/60 font-mono uppercase tracking-wide mt-1">{item.englishName}</p>
                   </div>
 
                   <button 

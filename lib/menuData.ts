@@ -3,11 +3,11 @@ export interface MenuItem {
   name: string;
   englishName: string;
   category: string;
-  description: string;
   price: number;
+  /** Second price for items that can be served with cheese. */
+  cheesePrice?: number;
   image: string;
   tag?: string;
-  spicy?: boolean;
 }
 
 export interface CartItem {
@@ -15,92 +15,258 @@ export interface CartItem {
   quantity: number;
 }
 
+export const BEST_SELLER_TAG = 'الأعلى مبيعًا / Best Seller';
+
 export const menuItems: MenuItem[] = [
+  // 1) شاورما الدجاج | CHICKEN SHAWARMA
   {
-    id: 'sh-1',
-    name: 'شاورما دبل عربي فاخرة',
-    englishName: 'Double Arabic Shawarma Platter',
-    category: 'shawarma',
-    description: 'قطع شاورما الدجاج المتبلة بالثوم والبهارات الشرقية الأصيلة، تقدم مع بطاطا مقرمشة، مخلل، وثومية بركات المدينة السرية.',
-    price: 22.00,
-    image: 'https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=600&q=80',
-    tag: 'الأكثر طلباً'
+    id: 'cs-1',
+    name: 'ساندويتش شاورما',
+    englishName: 'Shawarma Sandwich',
+    category: 'chicken-shawarma',
+    price: 8.00,
+    image: '/images/menu/shawarma-sandwich.webp',
+    tag: BEST_SELLER_TAG
   },
   {
-    id: 'sh-2',
-    name: 'ساندويتش شاورما صاج جامبو',
-    englishName: 'Jumbo Saj Shawarma Wrap',
-    category: 'shawarma',
-    description: 'شاورما دجاج مجهزة على خبز الصاج الرقيق المحمص مع الثومية الغنية وقطع المخلل اللذيذة.',
-    price: 14.00,
-    image: 'https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=600&q=80'
+    id: 'cs-2',
+    name: 'ساندويتش كبير',
+    englishName: 'Large Sandwich',
+    category: 'chicken-shawarma',
+    price: 13.00,
+    image: '/images/menu/large-sandwich.webp',
   },
   {
-    id: 'md-1',
-    name: 'مندي دجاج ملكي غني',
-    englishName: 'Royal Chicken Mandi',
-    category: 'mandi',
-    description: 'دجاج متبل بخلطة بهارات حضرموت الأصيلة، مطهو ببطء في فرن المندي، يقدم فوق أرز بسمتي طويل الحبة مدخن مع صلصة السحاوق الحارة والمكسرات.',
+    id: 'cs-3',
+    name: 'ساندويتش صمون',
+    englishName: 'Sandwich Berkat Madinah',
+    category: 'chicken-shawarma',
+    price: 11.00,
+    image: '/images/menu/sandwich-berkat-madinah.webp',
+  },
+  {
+    id: 'cs-4',
+    name: 'عربي جمبو',
+    englishName: 'Arabi Jumbo',
+    category: 'chicken-shawarma',
+    price: 35.00,
+    image: '/images/menu/arabi-jumbo.webp',
+  },
+  {
+    id: 'cs-5',
+    name: 'عربي صمون',
+    englishName: 'Arabi Berkat Madinah',
+    category: 'chicken-shawarma',
     price: 28.00,
-    image: 'https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&w=600&q=80',
-    tag: 'طبق توقيعنا'
+    image: '/images/menu/arabi-berkat-madinah.webp',
+    tag: BEST_SELLER_TAG
   },
   {
-    id: 'md-2',
-    name: 'مندي لحم كتف غنم فاخر',
-    englishName: 'Royal Lamb Mandi Shoulder',
-    category: 'mandi',
-    description: 'كتف غنم بلدي يذوب في الفم، مطهو لساعات طويلة على البخار والبهارات الشرقية، يقدم فوق الأرز المدخن مع المكسرات المحمصة الزكية.',
-    price: 48.00,
-    image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80',
-    tag: 'فاخر ومميز'
+    id: 'cs-6',
+    name: 'عربي دبل',
+    englishName: 'Double Arabi',
+    category: 'chicken-shawarma',
+    price: 27.00,
+    image: '/images/menu/double-arabi.webp',
+    tag: BEST_SELLER_TAG
   },
   {
-    id: 'pz-1',
-    name: 'بيتزا بركات المدينة الخاصة',
-    englishName: 'Berkat Madinah Special Pizza',
-    category: 'pizza',
-    description: 'عجينة نابولية رقيقة تعلوها شرائح شاورما اللحم المدخنة، فلفل ملون، فطر، جبنة الموزاريلا الفاخرة وصلصة طماطم غنية.',
-    price: 26.00,
-    image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80'
+    id: 'cs-7',
+    name: 'شرائح مع رز/بطاطا',
+    englishName: 'Slices & Rice/Fries',
+    category: 'chicken-shawarma',
+    price: 19.00,
+    image: '/images/menu/slices-rice-fries.webp',
   },
+
+  // 2) شاورما بالدرزن | DOZEN SHAWARMA
   {
-    id: 'pt-1',
-    name: 'فطائر جبن عكاوي بالزعتر',
-    englishName: 'Akkawi Cheese & Zaatar Pastries',
-    category: 'pastries',
-    description: 'معجنات ذهبية هشة مخبوزة على الحجر ومحشوة بجبنة العكاوي البلدية الذائبة مع لمسة زيت زيتون وزعتر فلسطيني نقي.',
-    price: 14.00,
-    image: 'https://images.unsplash.com/photo-1508737027454-e6454ef45afd?auto=format&fit=crop&w=600&q=80'
-  },
-  {
-    id: 'cr-1',
-    name: 'وجبة كريسبي الدجاج الذهبي',
-    englishName: 'Golden Crispy Chicken Meal',
-    category: 'crispy',
-    description: 'أصابع صدور الدجاج المقرمشة بتتبيلتنا الحارة الخاصة، تقدم مع البطاطا الحلزونية المقلية وسلطة الكولسلو وصلصة الباربيكيو الحارة.',
+    id: 'dz-1',
+    name: '١/٢ درزن',
+    englishName: '1/2 Dozen',
+    category: 'dozen-shawarma',
     price: 24.00,
-    image: 'https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=600&q=80',
-    spicy: true
+    image: '/images/menu/half-dozen.webp',
   },
   {
-    id: 'bo-1',
-    name: 'بطاطا بركات المدينة الحارة بالثوم والكزبرة',
-    englishName: 'Berkat Madinah Spicy Cilantro Potatoes',
-    category: 'potatoes',
-    description: 'مكعبات البطاطا الذهبية المقرمشة، مقلبة بالثوم الطازج، الكزبرة الخضراء، رقائق الفلفل الحار وعصرة ليمون حامض فريش.',
-    price: 12.00,
-    image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=600&q=80',
-    spicy: true
+    id: 'dz-2',
+    name: '١ درزن',
+    englishName: '1 Dozen',
+    category: 'dozen-shawarma',
+    price: 42.00,
+    image: '/images/menu/one-dozen.webp',
+  },
+
+  // 3) أطباق أخرى (شاورما) | OTHER DISHES
+  {
+    id: 'od-1',
+    name: 'عربي',
+    englishName: 'Arabi',
+    category: 'other-dishes',
+    price: 18.00,
+    image: '/images/menu/arabi.webp',
+  },
+  {
+    id: 'od-2',
+    name: 'شرائح ٢٥٠ غرام',
+    englishName: 'Slices 250 G',
+    category: 'other-dishes',
+    price: 24.00,
+    image: '/images/menu/slices-250g.webp',
+  },
+  {
+    id: 'od-3',
+    name: 'شرائح ٥٠٠ غرام',
+    englishName: 'Slices 500 G',
+    category: 'other-dishes',
+    price: 38.00,
+    image: '/images/menu/slices-500g.webp',
+  },
+  {
+    id: 'od-4',
+    name: 'شرائح ١ كغ',
+    englishName: 'Slices 1 KG',
+    category: 'other-dishes',
+    price: 75.00,
+    image: '/images/menu/slices-1kg.webp',
+  },
+
+  // 4) الدجاج المشوي | ROASTED CHICKEN
+  {
+    id: 'rc-1',
+    name: '١/٤ دجاج مع بطاطا/رز',
+    englishName: '1/4 Chicken with Fries/Rice',
+    category: 'roasted-chicken',
+    price: 13.00,
+    image: '/images/menu/quarter-chicken-fries-rice.webp',
+    tag: BEST_SELLER_TAG
+  },
+  {
+    id: 'rc-2',
+    name: '١/٢ دجاج مع بطاطا/رز',
+    englishName: '1/2 Chicken with Fries/Rice',
+    category: 'roasted-chicken',
+    price: 23.00,
+    image: '/images/menu/half-chicken-fries-rice.webp',
+  },
+  {
+    id: 'rc-3',
+    name: '١ دجاج مع بطاطا/رز',
+    englishName: '1 Chicken with Fries/Rice',
+    category: 'roasted-chicken',
+    price: 40.00,
+    image: '/images/menu/whole-chicken-fries-rice.webp',
+  },
+  {
+    id: 'rc-4',
+    name: 'نصف مشوي سادة',
+    englishName: 'Half Roasted',
+    category: 'roasted-chicken',
+    price: 19.00,
+    image: '/images/menu/half-roasted.webp',
+  },
+  {
+    id: 'rc-5',
+    name: 'مشوي كامل سادة',
+    englishName: 'Whole Roasted',
+    category: 'roasted-chicken',
+    price: 32.00,
+    image: '/images/menu/whole-roasted.webp',
+  },
+
+  // 5) الدجاج البروستد | FRIED CHICKEN
+  {
+    id: 'fc-1',
+    name: '١/٢ دجاج مع بطاطا',
+    englishName: '1/2 Chicken with Fries',
+    category: 'fried-chicken',
+    price: 26.00,
+    image: '/images/menu/fried-half-chicken-fries.webp',
+  },
+  {
+    id: 'fc-2',
+    name: '١ دجاج مع بطاطا',
+    englishName: '1 Chicken with Fries',
+    category: 'fried-chicken',
+    price: 50.00,
+    image: '/images/menu/fried-whole-chicken-fries.webp',
+  },
+
+  // 6) الدجاج الكرسبي | CRISPY CHICKEN
+  {
+    id: 'cc-1',
+    name: 'ساندويتش كرسبي',
+    englishName: 'Crispy Sandwich',
+    category: 'crispy-chicken',
+    price: 13.00,
+    cheesePrice: 17.00,
+    image: '/images/menu/crispy-sandwich.webp',
+    tag: BEST_SELLER_TAG
+  },
+  {
+    id: 'cc-2',
+    name: 'كرسبي ساندويتش وجبة',
+    englishName: 'Crispy Sandwich Meal',
+    category: 'crispy-chicken',
+    price: 15.00,
+    image: '/images/menu/crispy-sandwich-meal.webp',
+  },
+  {
+    id: 'cc-3',
+    name: 'وجبة كرسبي',
+    englishName: 'Crispy Meal',
+    category: 'crispy-chicken',
+    price: 25.00,
+    cheesePrice: 30.00,
+    image: '/images/menu/crispy-meal.webp',
+  },
+  {
+    id: 'cc-4',
+    name: 'ساندويتش بطاطا',
+    englishName: 'French Fries Sandwich',
+    category: 'crispy-chicken',
+    price: 10.00,
+    image: '/images/menu/french-fries-sandwich.webp',
+  },
+
+  // 7) الإضافات | ADD-ONS
+  {
+    id: 'ad-1',
+    name: 'رز',
+    englishName: 'Rice',
+    category: 'add-ons',
+    price: 6.00,
+    image: '/images/menu/rice.webp',
+  },
+  {
+    id: 'ad-2',
+    name: 'جبن',
+    englishName: 'Cheese',
+    category: 'add-ons',
+    price: 4.00,
+    image: '/images/menu/cheese.webp',
   }
 ];
 
 export const categories = [
-  { id: 'all', name: 'الكل' },
-  { id: 'shawarma', name: 'الشاورما' },
-  { id: 'mandi', name: 'المندي والأرز' },
-  { id: 'pizza', name: 'البيتزا' },
-  { id: 'pastries', name: 'المعجنات' },
-  { id: 'crispy', name: 'الكريسبي' },
-  { id: 'potatoes', name: 'البطاطا' }
+  { id: 'all', name: 'الكل', englishName: 'All' },
+  { id: 'chicken-shawarma', name: 'شاورما الدجاج', englishName: 'Chicken Shawarma' },
+  { id: 'dozen-shawarma', name: 'شاورما بالدرزن', englishName: 'Dozen Shawarma' },
+  { id: 'other-dishes', name: 'أطباق أخرى', englishName: 'Other Dishes' },
+  { id: 'roasted-chicken', name: 'الدجاج المشوي', englishName: 'Roasted Chicken' },
+  { id: 'fried-chicken', name: 'الدجاج البروستد', englishName: 'Fried Chicken' },
+  { id: 'crispy-chicken', name: 'الدجاج الكرسبي', englishName: 'Crispy Chicken' },
+  { id: 'add-ons', name: 'الإضافات', englishName: 'Add-ons' }
 ];
+
+/** Cart-ready variant of an item ordered with cheese (second listed price). */
+export function withCheeseVariant(item: MenuItem): MenuItem {
+  return {
+    ...item,
+    id: `${item.id}-cheese`,
+    name: `${item.name} (مع جبن)`,
+    englishName: `${item.englishName} (With Cheese)`,
+    price: item.cheesePrice ?? item.price,
+    cheesePrice: undefined
+  };
+}

@@ -10,6 +10,24 @@
   --color-border-light: #E5E5E5;
 }
 
+/* The document shell is LTR while nearly all copy is Arabic, so let every text
+   block pick its own base direction from its first strong character. Keeps
+   trailing periods, colons, %, and phone numbers on the correct side without
+   flipping any flex/grid layout. */
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+li,
+label,
+blockquote,
+figcaption {
+  unicode-bidi: plaintext;
+}
+
 /* Custom styles */
 ::selection {
   background-color: #A52A2A;

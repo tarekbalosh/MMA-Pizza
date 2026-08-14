@@ -100,7 +100,7 @@ export default function ContactPage() {
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="مثال: +60123456789"
+                      placeholder="مثال: ‎+60123456789"
                       className="w-full bg-[#FFFFFF] border border-[#E5E5E5] rounded-md px-4 py-3 text-sm text-[#333333] focus:border-[#A52A2A] focus:outline-none text-right transition-colors"
                     />
                   </div>

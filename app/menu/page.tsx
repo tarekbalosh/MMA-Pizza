@@ -13,7 +13,7 @@ import {
   ShoppingBag
 } from 'lucide-react';
 import SharedLayout from '@/components/SharedLayout';
-import { menuItems, categories, MenuItem } from '@/lib/menuData';
+import { menuItems, categories, withCheeseVariant, MenuItem } from '@/lib/menuData';
 import { useApp } from '@/app/providers';
 import TiltCard from '@/components/TiltCard';
 import ImageHover from '@/components/ImageHover';
@@ -28,12 +28,11 @@ export default function MenuPage() {
     // Category check
     const matchesCategory = activeCategory === 'all' || item.category === activeCategory;
     
-    // Search query check (search across name, englishName, and description)
+    // Search query check (search across the Arabic and English names)
     const normalizedQuery = searchQuery.toLowerCase().trim();
-    const matchesSearch = !normalizedQuery || 
+    const matchesSearch = !normalizedQuery ||
       item.name.toLowerCase().includes(normalizedQuery) ||
-      item.englishName.toLowerCase().includes(normalizedQuery) ||
-      item.description.toLowerCase().includes(normalizedQuery);
+      item.englishName.toLowerCase().includes(normalizedQuery);
 
     return matchesCategory && matchesSearch;
   });
@@ -52,7 +51,7 @@ export default function MenuPage() {
             استكشف <span className="text-[#A52A2A]">المنيو الكامل</span>
           </h1>
           <p className="text-xs sm:text-sm text-[#333333]/70 mt-1 leading-relaxed">
-            تصفح وجبات الشاورما الشهية، ومندي لحم الحنيذ والمندي الملكي، والبيتزا والمعجنات الحجرية والبطاطا المقرمشة. أضف الوجبات المفضلة لديك لتأكيد طلبك عبر الواتساب.
+            شاورما الدجاج، شاورما بالدرزن، الدجاج المشوي والبروستد والكرسبي، والإضافات. أضف الوجبات المفضلة لديك لتأكيد طلبك عبر الواتساب.
           </p>
         </div>
 
@@ -67,7 +66,7 @@ export default function MenuPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="ابحث عن وجبتك المفضلة (شاورما، مندي، كريسبي...)"
+                placeholder="ابحث عن وجبتك المفضلة..."
                 className="w-full bg-[#FFFFFF] border border-[#E5E5E5] rounded-md px-5 py-3.5 pr-12 text-sm text-[#333333] placeholder-[#333333]/40 focus:border-[#A52A2A] focus:outline-none text-right transition-colors"
                 dir="rtl"
               />
@@ -84,24 +83,28 @@ export default function MenuPage() {
               )}
             </div>
 
-            <div className="shrink-0 text-xs text-[#333333]/70 font-semibold">
+            <div dir="rtl" className="shrink-0 text-xs text-[#333333]/70 font-semibold">
               تصفية حسب الرغبة والتصنيف:
             </div>
           </div>
 
           {/* Categories Tab Selector */}
-          <div className="flex overflow-x-auto flex-nowrap scrollbar-hide gap-2.5 justify-start md:justify-end pb-2">
+          {/* dir=rtl so the strip starts at the right edge and scrolls leftwards, like the rest of the page */}
+          <div dir="rtl" className="flex overflow-x-auto flex-nowrap scrollbar-hide gap-2.5 justify-start pb-2">
             {categories.map((cat) => (
               <button
                 key={cat.id}
                 onClick={() => setActiveCategory(cat.id)}
-                className={`px-5 py-3 rounded-md text-xs sm:text-sm font-bold tracking-wide transition-all duration-300 cursor-pointer ${
+                className={`shrink-0 whitespace-nowrap px-5 py-3 rounded-md text-xs sm:text-sm font-bold tracking-wide transition-all duration-300 cursor-pointer ${
                   activeCategory === cat.id
                     ? 'bg-[#333333] text-white border border-[#A52A2A]/35 shadow-md'
                     : 'bg-[#FFFFFF] text-[#333333]/70 hover:bg-[#E5E5E5] border border-[#E5E5E5]'
                 }`}
               >
-                {cat.name}
+                <span className="block">{cat.name}</span>
+                <span className="block text-[9px] sm:text-[10px] font-mono uppercase tracking-wide opacity-60">
+                  {cat.englishName}
+                </span>
               </button>
             ))}
           </div>
@@ -141,16 +144,11 @@ export default function MenuPage() {
                         
                         {/* Highlight Tags */}
                         {item.tag && (
-                          <span className="absolute top-3 right-3 px-2.5 py-1 text-[9px] sm:text-[10px] font-extrabold bg-[#A52A2A] text-white rounded-md shadow-md pointer-events-none z-10">
+                          <span className="absolute top-3 right-3 whitespace-nowrap px-2.5 py-1 text-[9px] sm:text-[10px] font-extrabold bg-[#A52A2A] text-white rounded-md shadow-md pointer-events-none z-10">
                             {item.tag}
                           </span>
                         )}
 
-                        {item.spicy && (
-                          <span className="absolute top-3 left-3 px-2 py-0.5 text-[10px] font-bold bg-red-600/90 text-white rounded-md shadow-md flex items-center gap-0.5 pointer-events-none z-10">
-                            🌶️ حار
-                          </span>
-                        )}
                       </div>
 
                       {/* Item Details */}
@@ -171,26 +169,40 @@ export default function MenuPage() {
                             {item.englishName}
                           </p>
 
-                          {/* Description */}
-                          <p className="text-xs text-[#333333]/70 leading-relaxed line-clamp-2">
-                            {item.description}
-                          </p>
+                          {/* Second price: served with cheese */}
+                          {item.cheesePrice !== undefined && (
+                            <p className="text-xs text-[#333333]/70 font-bold">
+                              مع جبن (With Cheese):{' '}
+                              <span className="text-[#A52A2A] font-mono">
+                                {item.cheesePrice.toFixed(2)} RM
+                              </span>
+                            </p>
+                          )}
                         </div>
 
                         {/* Actions button */}
-                        <div className="pt-4 mt-4 border-t border-[#E5E5E5] flex items-center gap-2">
+                        <div className="pt-4 mt-4 border-t border-[#E5E5E5] flex flex-wrap items-center gap-2">
                           {inCartCount > 0 && (
                             <span className="text-[10px] bg-[#A52A2A]/10 border border-[#A52A2A]/30 text-[#A52A2A] px-2 py-1 rounded-md font-bold shrink-0">
                               مضاف ({inCartCount})
                             </span>
                           )}
-                          <button 
+                          <button
                             onClick={() => addToCart(item)}
-                            className="flex-1 min-h-[44px] py-2 bg-[#A52A2A] hover:bg-[#8B0000] text-white font-bold text-xs rounded-md flex items-center justify-center gap-1.5 transition-all duration-300 cursor-pointer shadow-sm hover:shadow"
+                            className="flex-1 min-w-[104px] min-h-[44px] py-2 bg-[#A52A2A] hover:bg-[#8B0000] text-white font-bold text-xs rounded-md flex items-center justify-center gap-1.5 transition-all duration-300 cursor-pointer shadow-sm hover:shadow"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             <span>أضف للطلب</span>
                           </button>
+                          {item.cheesePrice !== undefined && (
+                            <button
+                              onClick={() => addToCart(withCheeseVariant(item))}
+                              className="flex-1 min-w-[104px] min-h-[44px] py-2 bg-white hover:bg-[#E5E5E5] text-[#A52A2A] border border-[#A52A2A]/40 font-bold text-xs rounded-md flex items-center justify-center gap-1.5 transition-all duration-300 cursor-pointer"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                              <span>أضف مع جبن</span>
+                            </button>
+                          )}
                         </div>
                       </div>
                     </TiltCard>

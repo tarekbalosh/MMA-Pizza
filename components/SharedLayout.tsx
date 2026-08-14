@@ -206,7 +206,7 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
               <Leaf className="w-6 h-6" />
             </div>
             <div className="flex flex-col text-left">
-              <span className={`text-xl sm:text-2xl font-black tracking-tight font-sans transition-colors uppercase ${isDarkHeader ? 'text-white group-hover:text-white/80' : 'text-[#A52A2A] group-hover:text-[#333333]'}`}>
+              <span className={`text-lg sm:text-2xl font-black tracking-tight font-sans transition-colors uppercase whitespace-nowrap ${isDarkHeader ? 'text-white group-hover:text-white/80' : 'text-[#A52A2A] group-hover:text-[#333333]'}`}>
                 Berkat Madinah
               </span>
               <span className={`text-[10px] font-sans font-bold tracking-widest uppercase ${isDarkHeader ? 'text-white/80' : 'text-[#3F5A36]'}`}>
@@ -350,14 +350,14 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                     isActive(link.href) ? 'is-active text-[#A52A2A]' : 'text-[#333333] hover:text-[#A52A2A]'
                   }`}
                 >
+                  <span>{link.label}</span>
                   <ChevronLeft
                     className={`w-4 h-4 shrink-0 transition-all duration-300 ${
                       isActive(link.href)
                         ? 'opacity-100 text-[#A52A2A]'
-                        : 'opacity-0 -translate-x-1 group-hover:opacity-60 group-hover:translate-x-0'
+                        : 'opacity-0 translate-x-1 group-hover:opacity-60 group-hover:translate-x-0'
                     }`}
                   />
-                  <span>{link.label}</span>
                   <span className="drawer-underline absolute bottom-[-1px] right-0 left-0 h-[2px] bg-[#A52A2A]" />
                 </Link>
               ))}
@@ -415,11 +415,11 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
             </div>
 
             {/* Quick Links */}
-            <div className="flex flex-wrap gap-x-8 gap-y-3 justify-center text-xs text-[#FFFFFF]/80 font-semibold">
-              <Link href="/" className="hover:text-[#A52A2A] transition-colors">الرئيسية</Link>
-              <Link href="/menu" className="hover:text-[#A52A2A] transition-colors">المنيو الكامل</Link>
-              <Link href="/about" className="hover:text-[#A52A2A] transition-colors">قصتنا وتراثنا</Link>
-              <Link href="/contact" className="hover:text-[#A52A2A] transition-colors">تواصل معنا</Link>
+            <div className="flex flex-wrap gap-x-5 gap-y-1 justify-center text-xs text-[#FFFFFF]/80 font-semibold">
+              <Link href="/" className="py-2 px-1 hover:text-[#A52A2A] transition-colors">الرئيسية</Link>
+              <Link href="/menu" className="py-2 px-1 hover:text-[#A52A2A] transition-colors">المنيو الكامل</Link>
+              <Link href="/about" className="py-2 px-1 hover:text-[#A52A2A] transition-colors">قصتنا وتراثنا</Link>
+              <Link href="/contact" className="py-2 px-1 hover:text-[#A52A2A] transition-colors">تواصل معنا</Link>
             </div>
 
           </div>
@@ -430,7 +430,7 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
           <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-[#FFFFFF]/40 gap-4">
             <span>© {new Date().getFullYear()} Berkat Madinah Restaurant. All rights reserved.</span>
             <div className="flex items-center gap-3">
-              <span className="flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5 text-[#A52A2A]" /> مكونات حلال 100%</span>
+              <span dir="rtl" className="flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5 text-[#A52A2A]" /> مكونات حلال 100%</span>
               <span className="w-1.5 h-1.5 rounded-md bg-[#A52A2A]" />
               <span className="text-[#A52A2A]">تطوير ملكي فاخر</span>
             </div>
@@ -441,13 +441,13 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
       {/* TABLE RESERVATION MODAL */}
       <>
         {reservationOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto overscroll-contain">
+
             {/* Backdrop */}
-            <div onClick={() => { setReservationOpen(false); setReservationSuccess(false); }} className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
+            <div onClick={() => { setReservationOpen(false); setReservationSuccess(false); }} className="fixed inset-0 bg-black/70 backdrop-blur-sm" />
 
             {/* Modal Body */}
-            <div dir="rtl" className="relative w-full max-w-md bg-white border border-[#E5E5E5] rounded-md overflow-hidden shadow-2xl pt-12 px-6 pb-6 sm:pt-12 sm:px-8 sm:pb-8 text-right z-10 text-[#333333]">
+            <div dir="rtl" className="relative my-auto w-full max-w-md bg-white border border-[#E5E5E5] rounded-md overflow-hidden shadow-2xl pt-12 px-6 pb-6 sm:pt-12 sm:px-8 sm:pb-8 text-right z-10 text-[#333333]">
               
               <button 
                 onClick={() => {
@@ -509,7 +509,7 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                       required
                       value={resPhone}
                       onChange={(e) => setResPhone(e.target.value)}
-                      placeholder="مثال: +60123456789"
+                      placeholder="مثال: ‎+60123456789"
                       className="w-full bg-[#FFFFFF] border border-[#E5E5E5] rounded-md px-4 py-3 text-sm text-[#333333] focus:border-[#A52A2A] focus:outline-none text-right transition-colors"
                     />
                   </div>
@@ -621,7 +621,7 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                       <div className="space-y-1">
                         <h4 className="font-bold text-base text-[#333333]">السلة فارغة حالياً</h4>
                         <p className="text-xs text-[#333333]/50 max-w-xs leading-relaxed">
-                          أضف بعض وجبات الشاورما اللذيذة أو أطباق المندي الملكية المفضلة لديك لتراها هنا.
+                          أضف بعض وجبات الشاورما اللذيذة أو أطباق الدجاج المفضلة لديك لتراها هنا.
                         </p>
                       </div>
                     </div>
