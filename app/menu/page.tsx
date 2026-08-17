@@ -58,7 +58,7 @@ export default function MenuPage() {
             <span>قائمة الضيافة الملكية</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-black text-[#333333] font-sans leading-tight">
-            استكشف <span className="text-[#A52A2A]">المنيو الكامل</span>
+            استكشف <span className="text-[#A52A2A]">قائمة الطعام</span>
           </h1>
           <p className="text-xs sm:text-sm text-[#333333]/70 mt-1 leading-relaxed">
             شاورما الدجاج، شاورما اللحم، الدجاج المشوي والبروستد والكرسبي، والإضافات. أضف الوجبات المفضلة لديك لتأكيد طلبك عبر الواتساب.

@@ -169,7 +169,7 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
   // Mobile drawer links (kept in one place so the stagger stays in order)
   const mobileLinks = [
     { href: '/', label: 'الرئيسية' },
-    { href: '/menu', label: 'المنيو الكامل' },
+    { href: '/menu', label: 'قائمة الطعام' },
     { href: '/about', label: 'قصتنا وتراثنا' },
     { href: '/contact', label: 'تواصل معنا' }
   ];
@@ -235,7 +235,7 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                   : (isDarkHeader ? 'text-white/80 hover:text-[#A52A2A]' : 'text-[#333333]/80 hover:text-[#A52A2A]')
               }`}
             >
-              المنيو الكامل
+              قائمة الطعام
             </Link>
             <Link 
               href="/about" 
@@ -417,7 +417,7 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
             {/* Quick Links */}
             <div className="flex flex-wrap gap-x-5 gap-y-1 justify-center text-xs text-[#FFFFFF]/80 font-semibold">
               <Link href="/" className="py-2 px-1 hover:text-[#A52A2A] transition-colors">الرئيسية</Link>
-              <Link href="/menu" className="py-2 px-1 hover:text-[#A52A2A] transition-colors">المنيو الكامل</Link>
+              <Link href="/menu" className="py-2 px-1 hover:text-[#A52A2A] transition-colors">قائمة الطعام</Link>
               <Link href="/about" className="py-2 px-1 hover:text-[#A52A2A] transition-colors">قصتنا وتراثنا</Link>
               <Link href="/contact" className="py-2 px-1 hover:text-[#A52A2A] transition-colors">تواصل معنا</Link>
             </div>

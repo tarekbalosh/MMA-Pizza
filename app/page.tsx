@@ -151,7 +151,7 @@ export default function Home() {
               href="/menu" 
               className="w-full sm:w-auto inline-block px-10 py-4 bg-[#A52A2A] hover:bg-[#8B0000] text-white rounded-md font-bold text-base sm:text-lg shadow-[0_4px_20px_rgba(165,42,42,0.4)] hover:shadow-[0_0_15px_rgba(165,42,42,0.8)] transition-all duration-300 ease-out hover:scale-[1.03] text-center cursor-pointer"
             >
-              استكشف المنيو الكامل
+              استكشف قائمة الطعام
             </Link>
             <button 
               onClick={() => setReservationOpen(true)}
