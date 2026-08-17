@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { 
@@ -21,7 +21,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import SharedLayout from '@/components/SharedLayout';
-import { menuItems } from '@/lib/menuData';
+import { menuItems, withSizeVariant, sizePrice, SandwichSize } from '@/lib/menuData';
 import { useApp } from './providers';
 import TiltCard from '@/components/TiltCard';
 import ImageHover from '@/components/ImageHover';
@@ -39,6 +39,8 @@ const LATIN_WORD_CHARS = LATIN_WORDS.map((word) => {
 
 export default function Home() {
   const { addToCart, setReservationOpen } = useApp();
+  // Chosen size per sandwich card; anything not listed defaults to the small size.
+  const [selectedSizes, setSelectedSizes] = useState<Record<string, SandwichSize>>({});
 
   // Selected elegant showpieces (3 items)
   const bestsellers = menuItems.filter(item => item.tag).slice(0, 3);
@@ -224,8 +226,12 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {bestsellers.map((item) => (
-              <TiltCard 
+            {bestsellers.map((item) => {
+              const size: SandwichSize = selectedSizes[item.id] ?? 'small';
+              const orderedItem = withSizeVariant(item, size);
+
+              return (
+              <TiltCard
                 key={item.id}
                 className="h-full"
                 innerClassName="flex flex-col"
@@ -247,14 +253,40 @@ export default function Home() {
                 <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                   <div className="space-y-1.5">
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-[#A52A2A] font-bold text-base font-mono">{item.price.toFixed(2)} RM</span>
+                      <span className="text-[#A52A2A] font-bold text-base font-mono">{orderedItem.price.toFixed(2)} RM</span>
                       <h3 className="font-extrabold text-base sm:text-lg text-[#333333] group-hover:text-[#A52A2A] transition-colors">{item.name}</h3>
                     </div>
                     <p className="text-xs sm:text-sm text-[#333333]/60 font-mono uppercase tracking-wide mt-1">{item.englishName}</p>
+
+                    {/* Size picker: small or large sandwich */}
+                    {item.hasSizeOption && (
+                      <div dir="rtl" className="pt-2 space-y-1.5">
+                        <p className="text-[10px] font-bold text-[#333333]/70">اختر الحجم (Choose size):</p>
+                        <div className="flex gap-2">
+                          {(['small', 'large'] as SandwichSize[]).map((option) => (
+                            <button
+                              key={option}
+                              onClick={() => setSelectedSizes(prev => ({ ...prev, [item.id]: option }))}
+                              aria-pressed={size === option}
+                              className={`flex-1 min-h-[40px] px-2 py-1.5 rounded-md text-[11px] font-bold border transition-all duration-300 cursor-pointer ${
+                                size === option
+                                  ? 'bg-[#A52A2A] text-white border-[#A52A2A] shadow-sm'
+                                  : 'bg-white text-[#333333]/70 border-[#E5E5E5] hover:bg-[#E5E5E5]'
+                              }`}
+                            >
+                              <span className="block">{option === 'small' ? 'صغيرة' : 'كبيرة'}</span>
+                              <span className="block text-[9px] font-mono opacity-70">
+                                {sizePrice(item, option).toFixed(2)} RM
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
-                  <button 
-                    onClick={() => addToCart(item)}
+                  <button
+                    onClick={() => addToCart(orderedItem)}
                     className="w-full py-2.5 bg-[#A52A2A] hover:bg-[#8B0000] text-white font-bold text-xs rounded-md flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm hover:shadow"
                   >
                     <Plus className="w-4 h-4" />
@@ -262,7 +294,8 @@ export default function Home() {
                   </button>
                 </div>
               </TiltCard>
-            ))}
+              );
+            })}
           </div>
 
           <div className="text-center pt-2">

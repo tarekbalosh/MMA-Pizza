@@ -6,6 +6,8 @@ export interface MenuItem {
   price: number;
   /** Second price for items that can be served with cheese. */
   cheesePrice?: number;
+  /** Sandwiches that the guest can order in a small or a large size. */
+  hasSizeOption?: boolean;
   image: string;
   tag?: string;
 }
@@ -17,6 +19,11 @@ export interface CartItem {
 
 export const BEST_SELLER_TAG = 'الأعلى مبيعًا / Best Seller';
 
+/** Flat surcharge (RM) added when a sandwich is ordered in the large size. */
+export const LARGE_SIZE_SURCHARGE = 5.00;
+
+export type SandwichSize = 'small' | 'large';
+
 export const menuItems: MenuItem[] = [
   // 1) شاورما الدجاج | CHICKEN SHAWARMA
   {
@@ -25,6 +32,7 @@ export const menuItems: MenuItem[] = [
     englishName: 'Shawarma Sandwich',
     category: 'chicken-shawarma',
     price: 8.00,
+    hasSizeOption: true,
     image: '/images/menu/shawarma-sandwich.webp',
     tag: BEST_SELLER_TAG
   },
@@ -42,6 +50,7 @@ export const menuItems: MenuItem[] = [
     englishName: 'Sandwich Berkat Madinah',
     category: 'chicken-shawarma',
     price: 11.00,
+    hasSizeOption: true,
     image: '/images/menu/sandwich-berkat-madinah.webp',
   },
   {
@@ -79,12 +88,12 @@ export const menuItems: MenuItem[] = [
     image: '/images/menu/slices-rice-fries.webp',
   },
 
-  // 2) شاورما بالدرزن | DOZEN SHAWARMA
+  // 2) شاورما اللحم | MEAT SHAWARMA
   {
     id: 'dz-1',
     name: '١/٢ درزن',
     englishName: '1/2 Dozen',
-    category: 'dozen-shawarma',
+    category: 'meat-shawarma',
     price: 24.00,
     image: '/images/menu/half-dozen.webp',
   },
@@ -92,46 +101,12 @@ export const menuItems: MenuItem[] = [
     id: 'dz-2',
     name: '١ درزن',
     englishName: '1 Dozen',
-    category: 'dozen-shawarma',
+    category: 'meat-shawarma',
     price: 42.00,
     image: '/images/menu/one-dozen.webp',
   },
 
-  // 3) أطباق أخرى (شاورما) | OTHER DISHES
-  {
-    id: 'od-1',
-    name: 'عربي',
-    englishName: 'Arabi',
-    category: 'other-dishes',
-    price: 18.00,
-    image: '/images/menu/arabi.webp',
-  },
-  {
-    id: 'od-2',
-    name: 'شرائح ٢٥٠ غرام',
-    englishName: 'Slices 250 G',
-    category: 'other-dishes',
-    price: 24.00,
-    image: '/images/menu/slices-250g.webp',
-  },
-  {
-    id: 'od-3',
-    name: 'شرائح ٥٠٠ غرام',
-    englishName: 'Slices 500 G',
-    category: 'other-dishes',
-    price: 38.00,
-    image: '/images/menu/slices-500g.webp',
-  },
-  {
-    id: 'od-4',
-    name: 'شرائح ١ كغ',
-    englishName: 'Slices 1 KG',
-    category: 'other-dishes',
-    price: 75.00,
-    image: '/images/menu/slices-1kg.webp',
-  },
-
-  // 4) الدجاج المشوي | ROASTED CHICKEN
+  // 3) الدجاج المشوي | ROASTED CHICKEN
   {
     id: 'rc-1',
     name: '١/٤ دجاج مع بطاطا/رز',
@@ -174,7 +149,7 @@ export const menuItems: MenuItem[] = [
     image: '/images/menu/whole-roasted.webp',
   },
 
-  // 5) الدجاج البروستد | FRIED CHICKEN
+  // 4) الدجاج البروستد | FRIED CHICKEN
   {
     id: 'fc-1',
     name: '١/٢ دجاج مع بطاطا',
@@ -192,7 +167,7 @@ export const menuItems: MenuItem[] = [
     image: '/images/menu/fried-whole-chicken-fries.webp',
   },
 
-  // 6) الدجاج الكرسبي | CRISPY CHICKEN
+  // 5) الدجاج الكرسبي | CRISPY CHICKEN
   {
     id: 'cc-1',
     name: 'ساندويتش كرسبي',
@@ -229,6 +204,40 @@ export const menuItems: MenuItem[] = [
     image: '/images/menu/french-fries-sandwich.webp',
   },
 
+  // 6) أطباق أخرى (شاورما) | OTHER DISHES
+  {
+    id: 'od-1',
+    name: 'عربي',
+    englishName: 'Arabi',
+    category: 'other-dishes',
+    price: 18.00,
+    image: '/images/menu/arabi.webp',
+  },
+  {
+    id: 'od-2',
+    name: 'شرائح ٢٥٠ غرام',
+    englishName: 'Slices 250 G',
+    category: 'other-dishes',
+    price: 24.00,
+    image: '/images/menu/slices-250g.webp',
+  },
+  {
+    id: 'od-3',
+    name: 'شرائح ٥٠٠ غرام',
+    englishName: 'Slices 500 G',
+    category: 'other-dishes',
+    price: 38.00,
+    image: '/images/menu/slices-500g.webp',
+  },
+  {
+    id: 'od-4',
+    name: 'شرائح ١ كغ',
+    englishName: 'Slices 1 KG',
+    category: 'other-dishes',
+    price: 75.00,
+    image: '/images/menu/slices-1kg.webp',
+  },
+
   // 7) الإضافات | ADD-ONS
   {
     id: 'ad-1',
@@ -251,13 +260,32 @@ export const menuItems: MenuItem[] = [
 export const categories = [
   { id: 'all', name: 'الكل', englishName: 'All' },
   { id: 'chicken-shawarma', name: 'شاورما الدجاج', englishName: 'Chicken Shawarma' },
-  { id: 'dozen-shawarma', name: 'شاورما بالدرزن', englishName: 'Dozen Shawarma' },
-  { id: 'other-dishes', name: 'أطباق أخرى', englishName: 'Other Dishes' },
+  { id: 'meat-shawarma', name: 'شاورما اللحم', englishName: 'Meat Shawarma' },
   { id: 'roasted-chicken', name: 'الدجاج المشوي', englishName: 'Roasted Chicken' },
   { id: 'fried-chicken', name: 'الدجاج البروستد', englishName: 'Fried Chicken' },
   { id: 'crispy-chicken', name: 'الدجاج الكرسبي', englishName: 'Crispy Chicken' },
+  { id: 'other-dishes', name: 'أطباق أخرى', englishName: 'Other Dishes' },
   { id: 'add-ons', name: 'الإضافات', englishName: 'Add-ons' }
 ];
+
+/** Price of a sandwich in the chosen size (large adds the flat surcharge). */
+export function sizePrice(item: MenuItem, size: SandwichSize): number {
+  return size === 'large' ? item.price + LARGE_SIZE_SURCHARGE : item.price;
+}
+
+/** Cart-ready variant of a sandwich ordered in a specific size. */
+export function withSizeVariant(item: MenuItem, size: SandwichSize): MenuItem {
+  if (!item.hasSizeOption || size === 'small') return item;
+  return {
+    ...item,
+    id: `${item.id}-large`,
+    name: `${item.name} (كبيرة)`,
+    englishName: `${item.englishName} (Large)`,
+    price: sizePrice(item, 'large'),
+    cheesePrice: item.cheesePrice !== undefined ? item.cheesePrice + LARGE_SIZE_SURCHARGE : undefined,
+    hasSizeOption: undefined
+  };
+}
 
 /** Cart-ready variant of an item ordered with cheese (second listed price). */
 export function withCheeseVariant(item: MenuItem): MenuItem {

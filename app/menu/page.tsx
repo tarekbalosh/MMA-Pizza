@@ -13,7 +13,15 @@ import {
   ShoppingBag
 } from 'lucide-react';
 import SharedLayout from '@/components/SharedLayout';
-import { menuItems, categories, withCheeseVariant, MenuItem } from '@/lib/menuData';
+import {
+  menuItems,
+  categories,
+  withCheeseVariant,
+  withSizeVariant,
+  sizePrice,
+  SandwichSize,
+  MenuItem
+} from '@/lib/menuData';
 import { useApp } from '@/app/providers';
 import TiltCard from '@/components/TiltCard';
 import ImageHover from '@/components/ImageHover';
@@ -22,6 +30,8 @@ export default function MenuPage() {
   const { addToCart, cart } = useApp();
   const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  // Chosen size per sandwich card; anything not listed defaults to the small size.
+  const [selectedSizes, setSelectedSizes] = useState<Record<string, SandwichSize>>({});
 
   // Handle filtering
   const filteredItems = menuItems.filter(item => {
@@ -51,7 +61,7 @@ export default function MenuPage() {
             استكشف <span className="text-[#A52A2A]">المنيو الكامل</span>
           </h1>
           <p className="text-xs sm:text-sm text-[#333333]/70 mt-1 leading-relaxed">
-            شاورما الدجاج، شاورما بالدرزن، الدجاج المشوي والبروستد والكرسبي، والإضافات. أضف الوجبات المفضلة لديك لتأكيد طلبك عبر الواتساب.
+            شاورما الدجاج، شاورما اللحم، الدجاج المشوي والبروستد والكرسبي، والإضافات. أضف الوجبات المفضلة لديك لتأكيد طلبك عبر الواتساب.
           </p>
         </div>
 
@@ -127,8 +137,10 @@ export default function MenuPage() {
             >
               
                 {filteredItems.map((item) => {
-                  const inCartCount = cart.find(i => i.menuItem.id === item.id)?.quantity || 0;
- 
+                  const size: SandwichSize = selectedSizes[item.id] ?? 'small';
+                  const orderedItem = withSizeVariant(item, size);
+                  const inCartCount = cart.find(i => i.menuItem.id === orderedItem.id)?.quantity || 0;
+
                   return (
                     <div
                       key={item.id}
@@ -157,7 +169,7 @@ export default function MenuPage() {
                           {/* Price & Name Title */}
                           <div className="flex items-start justify-between gap-2">
                             <span className="text-[#A52A2A] font-bold text-sm sm:text-base font-mono tracking-tight shrink-0">
-                              {item.price.toFixed(2)} RM
+                              {orderedItem.price.toFixed(2)} RM
                             </span>
                             <h3 className="font-extrabold text-sm sm:text-base text-[#333333] group-hover:text-[#A52A2A] transition-colors leading-snug">
                               {item.name}
@@ -168,6 +180,32 @@ export default function MenuPage() {
                           <p className="text-[10px] text-[#333333]/50 font-mono tracking-wide uppercase">
                             {item.englishName}
                           </p>
+
+                          {/* Size picker: small or large sandwich */}
+                          {item.hasSizeOption && (
+                            <div dir="rtl" className="pt-1 space-y-1.5">
+                              <p className="text-[10px] font-bold text-[#333333]/70">اختر الحجم (Choose size):</p>
+                              <div className="flex gap-2">
+                                {(['small', 'large'] as SandwichSize[]).map((option) => (
+                                  <button
+                                    key={option}
+                                    onClick={() => setSelectedSizes(prev => ({ ...prev, [item.id]: option }))}
+                                    aria-pressed={size === option}
+                                    className={`flex-1 min-h-[40px] px-2 py-1.5 rounded-md text-[11px] font-bold border transition-all duration-300 cursor-pointer ${
+                                      size === option
+                                        ? 'bg-[#A52A2A] text-white border-[#A52A2A] shadow-sm'
+                                        : 'bg-white text-[#333333]/70 border-[#E5E5E5] hover:bg-[#E5E5E5]'
+                                    }`}
+                                  >
+                                    <span className="block">{option === 'small' ? 'صغيرة' : 'كبيرة'}</span>
+                                    <span className="block text-[9px] font-mono opacity-70">
+                                      {sizePrice(item, option).toFixed(2)} RM
+                                    </span>
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          )}
 
                           {/* Second price: served with cheese */}
                           {item.cheesePrice !== undefined && (
@@ -188,7 +226,7 @@ export default function MenuPage() {
                             </span>
                           )}
                           <button
-                            onClick={() => addToCart(item)}
+                            onClick={() => addToCart(orderedItem)}
                             className="flex-1 min-w-[104px] min-h-[44px] py-2 bg-[#A52A2A] hover:bg-[#8B0000] text-white font-bold text-xs rounded-md flex items-center justify-center gap-1.5 transition-all duration-300 cursor-pointer shadow-sm hover:shadow"
                           >
                             <Plus className="w-3.5 h-3.5" />
@@ -196,7 +234,7 @@ export default function MenuPage() {
                           </button>
                           {item.cheesePrice !== undefined && (
                             <button
-                              onClick={() => addToCart(withCheeseVariant(item))}
+                              onClick={() => addToCart(withCheeseVariant(orderedItem))}
                               className="flex-1 min-w-[104px] min-h-[44px] py-2 bg-white hover:bg-[#E5E5E5] text-[#A52A2A] border border-[#A52A2A]/40 font-bold text-xs rounded-md flex items-center justify-center gap-1.5 transition-all duration-300 cursor-pointer"
                             >
                               <Plus className="w-3.5 h-3.5" />
