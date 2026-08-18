@@ -410,7 +410,7 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                 <span className="text-2xl font-black text-white font-sans uppercase">Berkat <span className="text-[#A52A2A]">Madinah</span></span>
               </div>
               <p className="text-xs text-[#FFFFFF]/70 max-w-sm leading-relaxed">
-                مطعم ومخبز الأكلات الشرقية الفاخرة الأصيلة في ماليزيا. ندمج شغف الطهي الشامي والمندي اليمني الأصيل لتقديم أبهى تجربة لعملائنا في أمبانج جايا وكوالالمبور.
+                مطعم عربي أصيل ووجبات غربية شهية في ماليزيا. نجمع بين نكهات المطبخ العربي العريق وألذ الأطباق الغربية لنقدّم تجربة طعام متكاملة لعملائنا في أمبانج جايا وكوالالمبور.
               </p>
             </div>
 

@@ -16,11 +16,15 @@ import SharedLayout from '@/components/SharedLayout';
 import {
   menuItems,
   categories,
+  emptyCategoryIds,
   withCheeseVariant,
   withSizeVariant,
+  withMeatVariant,
   sizePrice,
+  meatPrice,
+  MEAT_TYPE_LABELS,
   SandwichSize,
-  MenuItem
+  MeatType
 } from '@/lib/menuData';
 import { useApp } from '@/app/providers';
 import TiltCard from '@/components/TiltCard';
@@ -32,6 +36,8 @@ export default function MenuPage() {
   const [searchQuery, setSearchQuery] = useState('');
   // Chosen size per sandwich card; anything not listed defaults to the small size.
   const [selectedSizes, setSelectedSizes] = useState<Record<string, SandwichSize>>({});
+  // Chosen cut per meat dish; anything not listed defaults to beef.
+  const [selectedMeats, setSelectedMeats] = useState<Record<string, MeatType>>({});
 
   // Handle filtering
   const filteredItems = menuItems.filter(item => {
@@ -101,22 +107,32 @@ export default function MenuPage() {
           {/* Categories Tab Selector */}
           {/* dir=rtl so the strip starts at the right edge and scrolls leftwards, like the rest of the page */}
           <div dir="rtl" className="flex overflow-x-auto flex-nowrap scrollbar-hide gap-2.5 justify-start pb-2">
-            {categories.map((cat) => (
+            {categories.map((cat) => {
+              // Sections still waiting on their dishes are shown, but dimmed and un-clickable.
+              const comingSoon = emptyCategoryIds.has(cat.id);
+
+              return (
               <button
                 key={cat.id}
                 onClick={() => setActiveCategory(cat.id)}
-                className={`shrink-0 whitespace-nowrap px-5 py-3 rounded-md text-xs sm:text-sm font-bold tracking-wide transition-all duration-300 cursor-pointer ${
-                  activeCategory === cat.id
-                    ? 'bg-[#333333] text-white border border-[#A52A2A]/35 shadow-md'
-                    : 'bg-[#FFFFFF] text-[#333333]/70 hover:bg-[#E5E5E5] border border-[#E5E5E5]'
+                disabled={comingSoon}
+                aria-disabled={comingSoon}
+                title={comingSoon ? 'قريباً' : undefined}
+                className={`shrink-0 whitespace-nowrap px-5 py-3 rounded-md text-xs sm:text-sm font-bold tracking-wide transition-all duration-300 ${
+                  comingSoon
+                    ? 'bg-[#FFFFFF] text-[#333333]/35 border border-dashed border-[#E5E5E5] cursor-not-allowed'
+                    : activeCategory === cat.id
+                    ? 'bg-[#333333] text-white border border-[#A52A2A]/35 shadow-md cursor-pointer'
+                    : 'bg-[#FFFFFF] text-[#333333]/70 hover:bg-[#E5E5E5] border border-[#E5E5E5] cursor-pointer'
                 }`}
               >
                 <span className="block">{cat.name}</span>
                 <span className="block text-[9px] sm:text-[10px] font-mono uppercase tracking-wide opacity-60">
-                  {cat.englishName}
+                  {comingSoon ? 'قريباً / Soon' : cat.englishName}
                 </span>
               </button>
-            ))}
+              );
+            })}
           </div>
 
         </div>
@@ -138,7 +154,9 @@ export default function MenuPage() {
               
                 {filteredItems.map((item) => {
                   const size: SandwichSize = selectedSizes[item.id] ?? 'small';
-                  const orderedItem = withSizeVariant(item, size);
+                  const meat: MeatType = selectedMeats[item.id] ?? 'beef';
+                  const sizedItem = withSizeVariant(item, size);
+                  const orderedItem = withMeatVariant(sizedItem, meat);
                   const inCartCount = cart.find(i => i.menuItem.id === orderedItem.id)?.quantity || 0;
 
                   return (
@@ -200,6 +218,32 @@ export default function MenuPage() {
                                     <span className="block">{option === 'small' ? 'صغيرة' : 'كبيرة'}</span>
                                     <span className="block text-[9px] font-mono opacity-70">
                                       {sizePrice(item, option).toFixed(2)} RM
+                                    </span>
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Meat picker: beef or lamb */}
+                          {item.hasMeatOption && (
+                            <div dir="rtl" className="pt-1 space-y-1.5">
+                              <p className="text-[10px] font-bold text-[#333333]/70">اختر نوع اللحم (Choose meat):</p>
+                              <div className="flex gap-2">
+                                {(['beef', 'lamb'] as MeatType[]).map((option) => (
+                                  <button
+                                    key={option}
+                                    onClick={() => setSelectedMeats(prev => ({ ...prev, [item.id]: option }))}
+                                    aria-pressed={meat === option}
+                                    className={`flex-1 min-h-[40px] px-2 py-1.5 rounded-md text-[11px] font-bold border transition-all duration-300 cursor-pointer ${
+                                      meat === option
+                                        ? 'bg-[#A52A2A] text-white border-[#A52A2A] shadow-sm'
+                                        : 'bg-white text-[#333333]/70 border-[#E5E5E5] hover:bg-[#E5E5E5]'
+                                    }`}
+                                  >
+                                    <span className="block">{MEAT_TYPE_LABELS[option].name}</span>
+                                    <span className="block text-[9px] font-mono opacity-70">
+                                      {meatPrice(sizedItem, option).toFixed(2)} RM
                                     </span>
                                   </button>
                                 ))}
