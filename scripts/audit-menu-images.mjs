@@ -16,15 +16,24 @@ import sharp from 'sharp';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const IMG_DIR = join(ROOT, 'public/images/menu');
 
-/** Pull id/name/englishName/image out of lib/menuData.ts without a TS toolchain. */
+/** Pull id/name/image out of lib/menuData.ts without a TS toolchain. */
 async function readMenuItems() {
   const src = await readFile(join(ROOT, 'lib/menuData.ts'), 'utf8');
   const body = src.slice(src.indexOf('export const menuItems'), src.indexOf('export const categories'));
   const items = [];
   for (const block of body.split(/\n  \{\n/).slice(1)) {
     const field = n => block.match(new RegExp(`${n}:\\s*'([^']*)'`))?.[1];
+    // `name` is a localized pair: name: { ar: '...', en: '...' }
+    // Either half may be single- or double-quoted (names with an apostrophe).
+    const q = "(?:'([^']*)'|\"([^\"]*)\")";
+    const name = block.match(new RegExp(`name:\\s*\\{\\s*ar:\\s*${q},\\s*en:\\s*${q}\\s*\\}`));
     const id = field('id');
-    if (id) items.push({ id, name: field('name'), englishName: field('englishName'), image: field('image') });
+    if (id) items.push({
+      id,
+      name: name?.[1] ?? name?.[2],
+      englishName: name?.[3] ?? name?.[4],
+      image: field('image')
+    });
   }
   return items;
 }

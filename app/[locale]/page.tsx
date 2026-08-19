@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import { 
   MapPin, 
   Phone, 
@@ -21,24 +22,42 @@ import {
   ArrowRight
 } from 'lucide-react';
 import SharedLayout from '@/components/SharedLayout';
-import { menuItems, withSizeVariant, sizePrice, SandwichSize } from '@/lib/menuData';
-import { useApp } from './providers';
+import {
+  menuItems,
+  withSizeVariant,
+  sizePrice,
+  entryKey,
+  getLocalized,
+  displayNames,
+  SandwichSize
+} from '@/lib/menuData';
+import { formatPrice } from '@/lib/format';
+import type { Locale } from '@/i18n/routing';
+import { useApp } from '@/app/providers';
 import TiltCard from '@/components/TiltCard';
 import ImageHover from '@/components/ImageHover';
 import ReviewSlider from '@/components/ReviewSlider';
 
-const ARABIC_WORDS = ['مطعم', 'بركات', 'المدينة'];
 // Split by word first, then by letter, so a word never breaks across two lines
-const LATIN_WORDS = 'Berkat Madinah Restaurant'.split(' ');
-let latinCharOffset = 0;
-const LATIN_WORD_CHARS = LATIN_WORDS.map((word) => {
-  const chars = word.split('').map((char, i) => ({ char, index: latinCharOffset + i }));
-  latinCharOffset += word.length + 1; // +1 keeps the space in the delay cadence
-  return chars;
-});
+// and Arabic letters stay joined.
+function splitLatin(phrase: string) {
+  let offset = 0;
+  return phrase.split(' ').map((word) => {
+    const chars = word.split('').map((char, i) => ({ char, index: offset + i }));
+    offset += word.length + 1; // +1 keeps the space in the delay cadence
+    return chars;
+  });
+}
 
 export default function Home() {
   const { addToCart, setReservationOpen } = useApp();
+  const locale = useLocale() as Locale;
+  const t = useTranslations('home');
+  const tm = useTranslations('menu');
+  const tc = useTranslations('common');
+
+  const arabicWords = t('heroWords').split(' ');
+  const latinWordChars = splitLatin(t('heroLatin'));
   // Chosen size per sandwich card; anything not listed defaults to the small size.
   const [selectedSizes, setSelectedSizes] = useState<Record<string, SandwichSize>>({});
 
@@ -55,7 +74,7 @@ export default function Home() {
         {/* Full Screen Background Image */}
         <Image
           src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1920&q=50"
-          alt="Berkat Madinah hero background"
+          alt={t('heroImageAlt')}
           priority
           fill
           sizes="100vw"
@@ -73,30 +92,30 @@ export default function Home() {
         <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center text-white pt-16">
           <div className="inline-flex items-center justify-center gap-2 px-5 py-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full text-xs font-bold text-white tracking-wide uppercase mb-6">
             <Leaf className="w-4 h-4 text-[#A52A2A]" />
-            <span>المذاق العربي الأصيل</span>
+            <span>{t('heroBadge')}</span>
           </div>
           
           <h1 className="hero-title-float text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black leading-tight tracking-tight text-white font-sans text-balance">
             {/* Arabic line: split by WORD (letters must stay connected in Arabic) */}
             <span dir="rtl" className="relative block">
               <span className="hero-glow-pulse block" style={{ textShadow: '0px 2px 8px rgba(0,0,0,0.75)' }}>
-                {ARABIC_WORDS.map((word, i) => (
+                {arabicWords.map((word, i) => (
                   <span
                     key={`ar-${i}`}
                     className="hero-word"
                     style={{ animationDelay: `${0.15 + i * 0.18}s` }}
                   >
                     {word}
-                    {i < ARABIC_WORDS.length - 1 ? ' ' : ''}
+                    {i < arabicWords.length - 1 ? ' ' : ''}
                   </span>
                 ))}
               </span>
               {/* Aligned copy of the same text carrying the endless golden sweep */}
               <span aria-hidden="true" className="hero-sheen absolute inset-0 block">
-                {ARABIC_WORDS.map((word, i) => (
+                {arabicWords.map((word, i) => (
                   <span key={`ars-${i}`} className="hero-word-static">
                     {word}
-                    {i < ARABIC_WORDS.length - 1 ? ' ' : ''}
+                    {i < arabicWords.length - 1 ? ' ' : ''}
                   </span>
                 ))}
               </span>
@@ -105,10 +124,13 @@ export default function Home() {
             {/* Animated gold rule between the two lines */}
             <span className="hero-gold-line block h-[2px] w-40 sm:w-56 md:w-72 mx-auto my-4 rounded-full bg-gradient-to-r from-transparent via-[#e9c874] to-transparent" />
 
-            {/* Latin line: split by WORD, then by LETTER, so no word breaks mid-air */}
-            <span className="relative block text-3xl sm:text-4xl md:text-5xl font-bold uppercase text-balance">
+            {/* Latin line: split by WORD, then by LETTER, so no word breaks mid-air.
+                Each letter is its own inline box, so the line has to be pinned
+                LTR — under the Arabic layout the boxes would otherwise lay out
+                right-to-left and spell the name backwards. */}
+            <span dir="ltr" className="relative block text-3xl sm:text-4xl md:text-5xl font-bold uppercase text-balance">
               <span className="hero-glow-pulse block opacity-95" style={{ textShadow: '0px 2px 8px rgba(0,0,0,0.75)' }}>
-                {LATIN_WORD_CHARS.map((chars, w) => (
+                {latinWordChars.map((chars, w) => (
                   <React.Fragment key={`enw-${w}`}>
                     <span className="inline-block whitespace-nowrap">
                       {chars.map(({ char, index }) => (
@@ -121,12 +143,12 @@ export default function Home() {
                         </span>
                       ))}
                     </span>
-                    {w < LATIN_WORD_CHARS.length - 1 ? ' ' : ''}
+                    {w < latinWordChars.length - 1 ? ' ' : ''}
                   </React.Fragment>
                 ))}
               </span>
               <span aria-hidden="true" className="hero-sheen hero-sheen-delayed absolute inset-0 block">
-                {LATIN_WORD_CHARS.map((chars, w) => (
+                {latinWordChars.map((chars, w) => (
                   <React.Fragment key={`ensw-${w}`}>
                     <span className="inline-block whitespace-nowrap">
                       {chars.map(({ char, index }) => (
@@ -135,7 +157,7 @@ export default function Home() {
                         </span>
                       ))}
                     </span>
-                    {w < LATIN_WORD_CHARS.length - 1 ? ' ' : ''}
+                    {w < latinWordChars.length - 1 ? ' ' : ''}
                   </React.Fragment>
                 ))}
               </span>
@@ -143,7 +165,7 @@ export default function Home() {
           </h1>
 
           <p className="text-base sm:text-lg md:text-xl text-white/95 max-w-[640px] mx-auto leading-relaxed mt-6 mb-10 text-balance" style={{ textShadow: '0px 2px 8px rgba(0,0,0,0.7)' }}>
-            نرحب بكم في مطعم بركات المدينة، وجهتكم الأولى لأفضل الأطباق العربية الأصيلة. نقدم لكم بكل فخر أشهى أطباق <strong>الشاورما</strong>، و<strong>مندي الدجاج</strong>، و<strong>الدجاج المشوي</strong> المحضر يومياً بأجود المكونات.
+            {t.rich('heroLead', { b: (chunks) => <strong>{chunks}</strong> })}
           </p>
           
           <div className="flex flex-col sm:flex-row gap-5 justify-center items-center">
@@ -151,13 +173,13 @@ export default function Home() {
               href="/menu" 
               className="w-full sm:w-auto inline-block px-10 py-4 bg-[#A52A2A] hover:bg-[#8B0000] text-white rounded-md font-bold text-base sm:text-lg shadow-[0_4px_20px_rgba(165,42,42,0.4)] hover:shadow-[0_0_15px_rgba(165,42,42,0.8)] transition-all duration-300 ease-out hover:scale-[1.03] text-center cursor-pointer"
             >
-              استكشف قائمة الطعام
+              {t('heroCtaMenu')}
             </Link>
             <button 
               onClick={() => setReservationOpen(true)}
               className="w-full sm:w-auto px-8 py-4 bg-white/10 backdrop-blur-sm border border-white/40 hover:bg-white/20 hover:text-white text-white/90 rounded-md font-bold text-base sm:text-lg transition-all duration-300 cursor-pointer text-center"
             >
-              حجز طاولة خاصة
+              {t('heroCtaReserve')}
             </button>
           </div>
         </div>
@@ -171,7 +193,7 @@ export default function Home() {
               window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
             }
           }}>
-          <span className="text-white/60 text-xs tracking-widest uppercase font-semibold">استكشف المزيد</span>
+          <span className="text-white/60 text-xs tracking-widest uppercase font-semibold">{t('scrollHint')}</span>
           <div className="w-6 h-10 rounded-full border border-white/30 flex justify-center p-1 backdrop-blur-sm bg-black/20">
             <div className="w-1 h-1.5 rounded-full bg-white/80 mt-1" />
           </div>
@@ -181,14 +203,14 @@ export default function Home() {
       {/* Main Container for the rest of the content */}
       <div id="philosophy-section" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-24 space-y-24 relative z-10 text-[#333333]">
         {/* THE DIWAN PHILOSOPHY & STORY */}
-        <section className="bg-white rounded-md p-8 sm:p-14 border border-[#E5E5E5] hover:border-[#A52A2A]/40 text-right card-shadow hover:shadow-2xl hover:shadow-[#A52A2A]/5 transition-all duration-500 space-y-12">
+        <section className="bg-white rounded-md p-8 sm:p-14 border border-[#E5E5E5] hover:border-[#A52A2A]/40 text-start card-shadow hover:shadow-2xl hover:shadow-[#A52A2A]/5 transition-all duration-500 space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             
             {/* Visual story accent */}
             <div className="lg:col-span-4 relative h-[250px] rounded-md overflow-hidden border border-[#E5E5E5]">
               <ImageHover
                 src="https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&w=600&q=80"
-                alt="Finest Mandi and fresh spices"
+                alt={t('storyImageAlt')}
               />
             </div>
 
@@ -196,21 +218,21 @@ export default function Home() {
             <div className="lg:col-span-8 space-y-5">
               <div className="flex items-center gap-2 text-[#A52A2A] font-bold text-xs">
                 <Award className="w-4 h-4 text-[#A52A2A]" />
-                <span>حكايتنا وقيمنا الأصيلة</span>
+                <span>{t('storyBadge')}</span>
               </div>
               
               <h2 className="text-2xl sm:text-3xl font-extrabold font-sans text-[#333333] leading-snug">
-                التزامنا الراسخ بالطهي اليدوي الطازج
+                {t('storyTitle')}
               </h2>
               
               <p className="text-base sm:text-lg text-[#333333]/85 leading-relaxed">
-              في مطعم بركات المدينة، لا نؤمن بأنصاف الحلول. لحومنا ودواجننا تأتي طازجة يومياً من مزارع حلال معتمدة، وتُتبل في مطابخنا لأكثر من ٢٤ ساعة باستخدام مزيج من بهارات حضرموت والشام العتيقة. نخبز خبز الصاج والمعجنات دقيقة بدقيقة فور استلام طلبكم في أفراننا الحجرية المشتعلة بالحطب والضيافة.
+              {t('storyBody')}
             </p>
 
-              <div dir="rtl" className="pt-3 flex flex-wrap gap-6 justify-start text-xs text-[#333333]/80 font-bold">
-                <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#A52A2A]" /> لحوم طازجة يومياً</span>
-                <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#A52A2A]" /> خبز صاج حار دقيقة بدقيقة</span>
-                <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#A52A2A]" /> حلال معتمد بنسبة 100%</span>
+              <div className="pt-3 flex flex-wrap gap-6 justify-start text-xs text-[#333333]/80 font-bold">
+                <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#A52A2A]" /> {t('pillFresh')}</span>
+                <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#A52A2A]" /> {t('pillBread')}</span>
+                <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#A52A2A]" /> {t('pillHalal')}</span>
               </div>
             </div>
 
@@ -218,17 +240,22 @@ export default function Home() {
         </section>
 
         {/* CURATED MASTERPIECES SHOWCASE */}
-        <section className="space-y-10 text-right">
-          <div className="max-w-xl ml-auto">
-            <span className="text-xs font-bold text-[#A52A2A] tracking-wider uppercase block mb-1">روائع مختارة بعناية</span>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-[#333333]">الأطباق الأكثر شعبية وطلباً</h2>
-            <p className="text-sm sm:text-base text-[#333333]/75 mt-1.5">أكثر أصنافنا طلباً من شاورما الدجاج والدجاج المشوي والكرسبي.</p>
+        <section className="space-y-10 text-start">
+          <div className="max-w-xl me-auto">
+            <span className="text-xs font-bold text-[#A52A2A] tracking-wider uppercase block mb-1">{t('bestsellersBadge')}</span>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-[#333333]">{t('bestsellersTitle')}</h2>
+            <p className="text-sm sm:text-base text-[#333333]/75 mt-1.5">{t('bestsellersLead')}</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {bestsellers.map((item) => {
               const size: SandwichSize = selectedSizes[item.id] ?? 'small';
               const orderedItem = withSizeVariant(item, size);
+              const names = displayNames(item.name, locale);
+              const options = {
+                baseId: item.id,
+                size: item.hasSizeOption ? size : undefined
+              };
 
               return (
               <TiltCard
@@ -240,11 +267,11 @@ export default function Home() {
                 <div className="relative h-48 w-full overflow-hidden">
                   <ImageHover
                     src={item.image}
-                    alt={item.name}
+                    alt={names.primary}
                   />
                   {item.tag && (
-                    <span className="absolute top-3 right-3 z-10 pointer-events-none whitespace-nowrap px-2 py-0.5 text-[9px] font-bold bg-[#A52A2A] text-white rounded-md shadow-sm">
-                      {item.tag}
+                    <span className="absolute top-3 end-3 z-10 pointer-events-none whitespace-nowrap px-2 py-0.5 text-[9px] font-bold bg-[#A52A2A] text-white rounded-md shadow-sm">
+                      {getLocalized(item.tag, locale)}
                     </span>
                   )}
                 </div>
@@ -253,15 +280,15 @@ export default function Home() {
                 <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                   <div className="space-y-1.5">
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-[#A52A2A] font-bold text-base font-mono">{orderedItem.price.toFixed(2)} RM</span>
-                      <h3 className="font-extrabold text-base sm:text-lg text-[#333333] group-hover:text-[#A52A2A] transition-colors">{item.name}</h3>
+                      <h3 className="font-extrabold text-base sm:text-lg text-[#333333] group-hover:text-[#A52A2A] transition-colors">{names.primary}</h3>
+                      <span className="num text-[#A52A2A] font-bold text-base font-mono">{formatPrice(orderedItem.price, locale)}</span>
                     </div>
-                    <p className="text-xs sm:text-sm text-[#333333]/60 font-mono uppercase tracking-wide mt-1">{item.englishName}</p>
+                    <p className="bidi-follow text-xs sm:text-sm text-[#333333]/60 font-mono uppercase tracking-wide mt-1">{names.secondary}</p>
 
                     {/* Size picker: small or large sandwich */}
                     {item.hasSizeOption && (
-                      <div dir="rtl" className="pt-2 space-y-1.5">
-                        <p className="text-[10px] font-bold text-[#333333]/70">اختر الحجم (Choose size):</p>
+                      <div className="pt-2 space-y-1.5">
+                        <p className="text-[10px] font-bold text-[#333333]/70">{tm('chooseSize')}:</p>
                         <div className="flex gap-2">
                           {(['small', 'large'] as SandwichSize[]).map((option) => (
                             <button
@@ -274,9 +301,9 @@ export default function Home() {
                                   : 'bg-white text-[#333333]/70 border-[#E5E5E5] hover:bg-[#E5E5E5]'
                               }`}
                             >
-                              <span className="block">{option === 'small' ? 'صغيرة' : 'كبيرة'}</span>
-                              <span className="block text-[9px] font-mono opacity-70">
-                                {sizePrice(item, option).toFixed(2)} RM
+                              <span className="block">{option === 'small' ? tm('sizeSmall') : tm('sizeLarge')}</span>
+                              <span className="num block text-[9px] font-mono opacity-70">
+                                {formatPrice(sizePrice(item, option), locale)}
                               </span>
                             </button>
                           ))}
@@ -286,11 +313,11 @@ export default function Home() {
                   </div>
 
                   <button
-                    onClick={() => addToCart(orderedItem)}
+                    onClick={() => addToCart(options)}
                     className="w-full py-2.5 bg-[#A52A2A] hover:bg-[#8B0000] text-white font-bold text-xs rounded-md flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm hover:shadow"
                   >
                     <Plus className="w-4 h-4" />
-                    <span>أضف لطلبي الفاخر</span>
+                    <span>{t('addToOrder')}</span>
                   </button>
                 </div>
               </TiltCard>
@@ -300,14 +327,14 @@ export default function Home() {
 
           <div className="text-center pt-2">
             <Link href="/menu" className="inline-flex items-center gap-2 text-[#A52A2A] hover:text-[#8B0000] font-extrabold text-base transition-colors group">
-            استعرض كافة المنيو الفاخر
-            <ArrowRight className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
+            {t('viewFullMenu')}
+            <ArrowRight className="w-5 h-5 rtl:rotate-180 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" />
           </Link>
           </div>
         </section>
 
         {/* SERENE TESTIMONIAL & AMBIANCE ACCENT */}
-        <section className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center text-right">
+        <section className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center text-start">
 
           {/* Guest reviews slider (Google screenshots) */}
           <div className="md:col-span-7">
@@ -319,12 +346,12 @@ export default function Home() {
             href="https://www.google.com/maps/search/?api=1&query=15_L1%2C+Persiaran+Putra+Sulaiman%2C+68000+Ampang+Jaya%2C+Selangor"
             target="_blank"
             rel="noreferrer"
-            className="md:col-span-5 bg-[#333333] rounded-md border border-[#A52A2A]/20 hover:border-[#A52A2A]/60 overflow-hidden relative flex flex-col justify-end min-h-[280px] p-8 text-right shadow-lg hover:shadow-2xl hover:shadow-[#A52A2A]/10 transition-all duration-500 text-white group"
+            className="md:col-span-5 bg-[#333333] rounded-md border border-[#A52A2A]/20 hover:border-[#A52A2A]/60 overflow-hidden relative flex flex-col justify-end min-h-[280px] p-8 text-start shadow-lg hover:shadow-2xl hover:shadow-[#A52A2A]/10 transition-all duration-500 text-white group"
           >
             <div className="absolute inset-0 z-0">
               <Image 
                 src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=80" 
-                alt="Map Background representation"
+                alt={t('mapImageAlt')}
                 fill
                 className="object-cover object-center grayscale opacity-10 brightness-[0.4]"
                 referrerPolicy="no-referrer"
@@ -336,13 +363,13 @@ export default function Home() {
               <div className="w-8 h-8 bg-white/10 rounded-md flex items-center justify-center mb-1 text-[#A52A2A]">
                 <MapPin className="w-4 h-4 animate-bounce" />
               </div>
-              <h4 className="font-extrabold text-base sm:text-lg text-white">موقعنا المتميز في أمبانج جايا</h4>
+              <h4 className="font-extrabold text-base sm:text-lg text-white">{t('locationTitle')}</h4>
               <p className="text-sm sm:text-base text-white/80 leading-relaxed">
-                15_L1, Persiaran Putra Sulaiman, 68000 Ampang Jaya, Selangor. نرحب بكم يومياً من الساعة 11:00 صباحاً حتى 2:00 بعد منتصف الليل.
+                {t('locationBody')}
               </p>
               <div className="inline-flex items-center gap-1.5 text-xs text-[#A52A2A] font-bold mt-2">
-                <span>فتح موقعنا على خرائط Google</span>
-                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>{tc('mapsLabel')}</span>
+                <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0 ltr:rotate-180" />
               </div>
             </div>
           </a>
@@ -350,11 +377,11 @@ export default function Home() {
         </section>
 
         {/* INTERACTIVE RESERVATION BANNER */}
-        <section className="bg-white rounded-md p-8 sm:p-12 border border-[#E5E5E5] hover:border-[#A52A2A]/40 text-center sm:text-right relative flex flex-col sm:flex-row items-center justify-between gap-8 card-shadow hover:shadow-2xl hover:shadow-[#A52A2A]/5 transition-all duration-500">
+        <section className="bg-white rounded-md p-8 sm:p-12 border border-[#E5E5E5] hover:border-[#A52A2A]/40 text-center sm:text-start relative flex flex-col sm:flex-row items-center justify-between gap-8 card-shadow hover:shadow-2xl hover:shadow-[#A52A2A]/5 transition-all duration-500">
           <div className="space-y-2 max-w-xl">
-            <h3 className="text-xl sm:text-2xl font-black text-[#333333]">هل تود حجز طاولتك الخاصة مسبقاً؟</h3>
+            <h3 className="text-xl sm:text-2xl font-black text-[#333333]">{t('reserveBannerTitle')}</h3>
             <p className="text-sm sm:text-base text-[#333333]/80 leading-relaxed">
-              وفّر على نفسك عناء الانتظار واحجز طاولة مفضلة لعائلتك أو لضيوفك المهمين مجاناً. سنوفر لكم أجواء ملكية هادئة تليق بضيافتكم الكريمة.
+              {t('reserveBannerBody')}
             </p>
           </div>
           
@@ -363,7 +390,7 @@ export default function Home() {
               onClick={() => setReservationOpen(true)}
               className="px-10 py-4 bg-[#333333] hover:bg-[#A52A2A] text-white font-extrabold text-base sm:text-lg rounded-md transition-all shadow-md cursor-pointer border border-[#A52A2A]/20"
             >
-              ابدأ حجز الطاولة الفاخرة الآن
+              {t('reserveBannerCta')}
             </button>
           </div>
         </section>
