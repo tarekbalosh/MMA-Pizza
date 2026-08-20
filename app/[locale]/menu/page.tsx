@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { motion, AnimatePresence } from 'motion/react';
 import { 
   Utensils, 
   Search, 
@@ -75,69 +76,96 @@ export default function MenuPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-24 space-y-10 relative z-10 text-[#333333]">
 
         {/* Filter and Search Bar Section */}
-        <div className="space-y-6 bg-white rounded-md p-6 sm:p-8 border border-[#E5E5E5] shadow-xl text-start">
-          
-          <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
+          className="space-y-6 bg-white/90 backdrop-blur-xl rounded-2xl p-6 sm:p-8 border border-white/50 shadow-xl shadow-black/5 text-start relative overflow-hidden"
+        >
+          {/* Subtle gradient background decoration */}
+          <div className="absolute -top-24 -end-24 w-48 h-48 bg-[#A52A2A]/5 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-24 -start-24 w-48 h-48 bg-[#333333]/5 rounded-full blur-3xl pointer-events-none" />
+
+          <div className="flex flex-col md:flex-row gap-4 items-center justify-between relative z-10">
             
-            <div className="shrink-0 text-xs text-[#333333]/70 font-semibold">
+            <div className="shrink-0 flex items-center gap-2 text-sm text-[#333333] font-extrabold tracking-wide">
+              <Sparkles className="w-4 h-4 text-[#A52A2A]" />
               {t('filterLabel')}
             </div>
             {/* Search Input */}
-            <div className="w-full md:max-w-md relative">
+            <div className="w-full md:max-w-md relative group">
               <input 
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t('searchPlaceholder')}
-                className="w-full bg-[#FFFFFF] border border-[#E5E5E5] rounded-md px-5 py-3.5 pe-12 text-sm text-[#333333] placeholder-[#333333]/40 focus:border-[#A52A2A] focus:outline-none text-start transition-colors"
+                className="w-full bg-white/80 backdrop-blur-sm border border-[#E5E5E5] rounded-xl px-5 py-3.5 pe-12 text-sm text-[#333333] placeholder-[#333333]/40 focus:border-[#A52A2A] focus:ring-4 focus:ring-[#A52A2A]/10 focus:outline-none text-start transition-all duration-300 shadow-sm group-hover:shadow-md"
               />
-              <div className="absolute top-1/2 end-4 -translate-y-1/2 text-[#333333]/40">
+              <div className="absolute top-1/2 end-4 -translate-y-1/2 text-[#333333]/40 transition-colors duration-300 group-focus-within:text-[#A52A2A]">
                 <Search className="w-4 h-4" />
               </div>
-              {searchQuery && (
-                <button 
-                  onClick={() => setSearchQuery('')}
-                  className="absolute top-1/2 start-4 -translate-y-1/2 text-xs text-[#A52A2A] hover:underline"
-                >
-                  {t('clearSearch')}
-                </button>
-              )}
+              <AnimatePresence>
+                {searchQuery && (
+                  <motion.button 
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    onClick={() => setSearchQuery('')}
+                    className="absolute top-1/2 start-4 -translate-y-1/2 text-[11px] font-bold bg-[#A52A2A]/10 text-[#A52A2A] hover:bg-[#A52A2A] hover:text-white px-2 py-1 rounded-md transition-colors"
+                  >
+                    {t('clearSearch')}
+                  </motion.button>
+                )}
+              </AnimatePresence>
             </div>
 
           </div>
 
           {/* Categories Tab Selector */}
           {/* The strip starts at the reading edge and scrolls away from it. */}
-          <div className="flex overflow-x-auto flex-nowrap scrollbar-hide gap-2.5 justify-start pb-2">
+          <div className="flex overflow-x-auto flex-nowrap scrollbar-hide gap-3 justify-start pb-2 pt-2 relative z-10 px-1">
             {categories.map((cat) => {
               // Sections still waiting on their dishes are shown, but dimmed and un-clickable.
               const comingSoon = emptyCategoryIds.has(cat.id);
+              const isActive = activeCategory === cat.id;
 
               return (
-              <button
+              <motion.button
                 key={cat.id}
+                whileHover={!comingSoon ? { y: -2 } : {}}
+                whileTap={!comingSoon ? { scale: 0.95 } : {}}
                 onClick={() => setActiveCategory(cat.id)}
                 disabled={comingSoon}
                 aria-disabled={comingSoon}
                 title={comingSoon ? t('comingSoon') : undefined}
-                className={`shrink-0 whitespace-nowrap px-5 py-3 rounded-md text-xs sm:text-sm font-bold tracking-wide transition-all duration-300 ${
+                className={`relative shrink-0 whitespace-nowrap px-6 py-3.5 rounded-xl text-xs sm:text-sm font-bold tracking-wide transition-colors duration-300 ${
                   comingSoon
-                    ? 'bg-[#FFFFFF] text-[#333333]/35 border border-dashed border-[#E5E5E5] cursor-not-allowed'
-                    : activeCategory === cat.id
-                    ? 'bg-[#333333] text-white border border-[#A52A2A]/35 shadow-md cursor-pointer'
-                    : 'bg-[#FFFFFF] text-[#333333]/70 hover:bg-[#E5E5E5] border border-[#E5E5E5] cursor-pointer'
+                    ? 'bg-[#F9F9F9] text-[#333333]/30 border border-dashed border-[#E5E5E5] cursor-not-allowed'
+                    : isActive
+                    ? 'text-white shadow-lg shadow-[#A52A2A]/20'
+                    : 'bg-white text-[#333333]/70 hover:bg-[#F5F5F5] border border-[#E5E5E5] hover:border-[#D5D5D5] cursor-pointer'
                 }`}
               >
-                <span className="block">{getLocalized(cat.name, locale)}</span>
-                <span className="block text-[9px] sm:text-[10px] font-mono uppercase tracking-wide opacity-60">
-                  {comingSoon ? t('comingSoonBadge') : displayNames(cat.name, locale).secondary}
-                </span>
-              </button>
+                {isActive && (
+                  <motion.div
+                    layoutId="activeCategoryIndicator"
+                    className="absolute inset-0 bg-gradient-to-r from-[#A52A2A] to-[#8B0000] rounded-xl"
+                    initial={false}
+                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                  />
+                )}
+                <div className="relative z-10 flex flex-col items-center">
+                  <span className="block">{getLocalized(cat.name, locale)}</span>
+                  <span className={`block text-[9px] sm:text-[10px] font-mono uppercase tracking-wide mt-0.5 ${isActive ? 'opacity-80 text-white' : 'opacity-50'}`}>
+                    {comingSoon ? t('comingSoonBadge') : displayNames(cat.name, locale).secondary}
+                  </span>
+                </div>
+              </motion.button>
               );
             })}
           </div>
 
-        </div>
+        </motion.div>
 
         {/* Menu Items Grid with framer-motion */}
         <div className="relative min-h-[400px]">
