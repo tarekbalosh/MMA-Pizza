@@ -221,6 +221,15 @@
     "contactHeader": "رسالة تواصل واستفسار من الموقع",
     "contactName": "الاسم الكريم",
     "contactPhone": "رقم الهاتف",
-    "contactMessage": "الرسالة"
+    "contactMessage": "الرسالة",
+    "modalTitle": "Contact us via WhatsApp",
+    "modalLead": "Please enter your details and we will direct you to WhatsApp to send your message",
+    "modalName": "Name",
+    "modalNamePlaceholder": "Enter your name",
+    "modalPhone": "Mobile Number",
+    "modalPhonePlaceholder": "Enter your mobile number",
+    "modalMessage": "Message",
+    "modalMessagePlaceholder": "Write your message here...",
+    "modalSubmit": "Send via WhatsApp"
   }
 }

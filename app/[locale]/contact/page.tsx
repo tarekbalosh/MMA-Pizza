@@ -191,27 +191,26 @@ export default function ContactPage() {
               className="bg-[#333333] rounded-md border border-[#A52A2A]/20 overflow-hidden relative flex flex-col justify-end min-h-[220px] p-6 text-start shadow-xl hover:border-[#A52A2A]/60 hover:shadow-2xl hover:shadow-[#A52A2A]/10 transition-all duration-500 text-white"
             >
               <div className="absolute inset-0 z-0">
-                <Image 
-                  src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=50"
-                  alt={t('mapAlt')}
-                  fill
-                  quality={50}
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  className="object-cover object-center grayscale brightness-[0.25]"
-                  referrerPolicy="no-referrer"
+                <iframe 
+                  src="https://maps.google.com/maps?q=15_L1%2C%20Persiaran%20Putra%20Sulaiman%2C%2068000%20Ampang%20Jaya%2C%20Selangor&t=m&z=15&output=embed&iwloc=near"
+                  className="absolute inset-0 w-full h-full object-cover grayscale opacity-30 pointer-events-none"
+                  style={{ border: 0 }}
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#333333] via-[#333333]/70 to-transparent z-10" />
               </div>
 
               <div className="relative z-20 space-y-2">
-                <div className="w-8 h-8 bg-[#A52A2A]/35 border border-[#A52A2A]/50 rounded-md flex items-center justify-center mb-1 text-[#A52A2A]">
+                <div className="w-8 h-8 bg-[#A52A2A]/35 border border-[#FF5252]/50 rounded-md flex items-center justify-center mb-1 text-[#FF5252]">
                   <Navigation className="w-4 h-4 animate-pulse" />
                 </div>
                 <h4 className="font-extrabold text-sm text-white">{t('navTitle')}</h4>
                 <p className="text-xs text-[#FFFFFF]/60 leading-relaxed">
                   {t('navBody')}
                 </p>
-                <div className="inline-flex items-center gap-1.5 text-xs text-[#A52A2A] font-bold mt-2">
+                <div className="inline-flex items-center gap-1.5 text-xs text-[#FF5252] font-bold mt-2">
                   <span>{t('navCta')}</span>
                   <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                 </div>

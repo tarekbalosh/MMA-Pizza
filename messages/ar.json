@@ -43,8 +43,8 @@
     "bestsellersBadge": "روائع مختارة بعناية",
     "bestsellersTitle": "الأطباق الأكثر شعبية وطلباً",
     "bestsellersLead": "أكثر أصنافنا طلباً من شاورما الدجاج والدجاج المشوي والكرسبي.",
-    "addToOrder": "أضف لطلبي الفاخر",
-    "viewFullMenu": "استعرض كافة المنيو الفاخر",
+    "addToOrder": "أضف للطلب",
+    "viewFullMenu": "استعرض المنيو بالكامل",
     "locationTitle": "موقعنا المتميز في أمبانج جايا",
     "locationBody": "15_L1, Persiaran Putra Sulaiman, 68000 Ampang Jaya, Selangor. نرحب بكم يومياً من الساعة 11:00 صباحاً حتى 11:00 مساءً.",
     "reserveBannerTitle": "هل تود حجز طاولتك الخاصة مسبقاً؟",
@@ -221,6 +221,15 @@
     "contactHeader": "رسالة تواصل واستفسار من الموقع",
     "contactName": "الاسم الكريم",
     "contactPhone": "رقم الهاتف",
-    "contactMessage": "الرسالة"
+    "contactMessage": "الرسالة",
+    "modalTitle": "تواصل معنا عبر واتساب",
+    "modalLead": "الرجاء إدخال بياناتك وسنقوم بتوجيهك إلى واتساب لإرسال رسالتك",
+    "modalName": "الاسم",
+    "modalNamePlaceholder": "أدخل اسمك الكريم",
+    "modalPhone": "رقم الجوال",
+    "modalPhonePlaceholder": "أدخل رقم الجوال",
+    "modalMessage": "الرسالة",
+    "modalMessagePlaceholder": "اكتب رسالتك هنا...",
+    "modalSubmit": "إرسال عبر واتساب"
   }
 }

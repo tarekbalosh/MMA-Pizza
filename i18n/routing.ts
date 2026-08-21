@@ -9,6 +9,7 @@ export const routing = defineRouting({
   locales: ['ar', 'en'],
   defaultLocale: 'ar',
   localePrefix: 'as-needed',
+  localeDetection: false,
   localeCookie: {
     name: 'NEXT_LOCALE',
     maxAge: 60 * 60 * 24 * 365,
