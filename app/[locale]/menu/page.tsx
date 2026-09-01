@@ -69,7 +69,7 @@ export default function MenuPage() {
         titleAccent={t('titleAccent')}
         lead={t('lead')}
         icon={Utensils}
-        image="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1600&q=50"
+        image="/images/shawarma-hero.jpg"
         imageAlt={t('heroImageAlt')}
       />
 

@@ -19,7 +19,9 @@ import {
   Award,
   Users,
   Compass,
-  ArrowRight
+  ArrowRight,
+  Flame,
+  ShieldCheck
 } from 'lucide-react';
 import SharedLayout from '@/components/SharedLayout';
 import {
@@ -37,6 +39,7 @@ import { useApp } from '@/app/providers';
 import TiltCard from '@/components/TiltCard';
 import ImageHover from '@/components/ImageHover';
 import ReviewSlider from '@/components/ReviewSlider';
+import BestsellersSlider from '@/components/BestsellersSlider';
 
 // Split by word first, then by letter, so a word never breaks across two lines
 // and Arabic letters stay joined.
@@ -50,7 +53,7 @@ function splitLatin(phrase: string) {
 }
 
 export default function Home() {
-  const { addToCart, setReservationOpen } = useApp();
+  const { addToCart } = useApp();
   const locale = useLocale() as Locale;
   const t = useTranslations('home');
   const tm = useTranslations('menu');
@@ -58,47 +61,62 @@ export default function Home() {
 
   const arabicWords = t('heroWords').split(' ');
   const latinWordChars = splitLatin(t('heroLatin'));
-  // Chosen size per sandwich card; anything not listed defaults to the small size.
-  const [selectedSizes, setSelectedSizes] = useState<Record<string, SandwichSize>>({});
-
-  // Selected elegant showpieces (3 items)
-  const bestsellers = menuItems.filter(item => item.tag).slice(0, 3);
 
   return (
     <SharedLayout>
-      {/* IMMERSIVE FULL-WIDTH DARK HERO BANNER */}
+      <style>{`
+        @keyframes fadeInUp {
+          from { opacity: 0; transform: translateY(20px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+          animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+          opacity: 0;
+        }
+        @keyframes kenBurns {
+          0% { transform: scale(1); }
+          100% { transform: scale(1.08); }
+        }
+        .hero-ken-burns {
+          animation: kenBurns 20s ease-in-out infinite alternate;
+        }
+      `}</style>
+      {/* IMMERSIVE FULL-WIDTH LIGHT HERO BANNER */}
       <section 
         id="hero" 
-        className="relative w-full h-[100vh] min-h-[600px] flex items-center justify-center overflow-hidden"
+        className="relative w-full h-[100vh] min-h-[600px] flex items-center justify-center overflow-hidden bg-gradient-to-tr from-[#FFFFFF] to-[#FAF7F2]"
       >
         {/* Full Screen Background Image */}
         <Image
-          src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1920&q=50"
+          src="/images/shawarma-hero.jpg"
           alt={t('heroImageAlt')}
           priority
           fill
           sizes="100vw"
           quality={50}
-          className="absolute inset-0 object-cover"
+          className="absolute inset-0 object-cover hero-ken-burns"
           referrerPolicy="no-referrer"
         />
-        {/* Dark crimson/black overlay gradient */}
-        <div className="absolute inset-0 bg-gradient-to-tr from-[#1a0505]/90 via-black/60 to-black/70 z-0" />
+        {/* Light overlay gradient */}
+        <div className="absolute inset-0 bg-gradient-to-b from-white/[0.92] via-white/[0.70] to-white/[0.95] z-0" />
         
-        {/* Localized center radial gradient to enhance text legibility */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.55)_0%,transparent_60%)] z-0" />
+        {/* Grain/noise layer */}
+        <div 
+          className="absolute inset-0 z-0 opacity-[0.03] mix-blend-overlay pointer-events-none" 
+          style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E")' }} 
+        />
 
         {/* Content Container (Center Aligned) */}
-        <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center text-white pt-16">
-          <div className="inline-flex items-center justify-center gap-2 px-5 py-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full text-xs font-bold text-white tracking-wide uppercase mb-6">
+        <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center pt-16">
+          <div className="inline-flex items-center justify-center gap-2 px-5 py-2 bg-white/70 backdrop-blur-[12px] border border-[#E8E4DE] rounded-full text-xs font-bold text-[#1C1C1C] tracking-wide uppercase mb-6 shadow-sm animate-fade-in-up" style={{ animationDelay: '0ms' }}>
             <Leaf className="w-4 h-4 text-[#A52A2A]" />
             <span>{t('heroBadge')}</span>
           </div>
           
-          <h1 className="hero-title-float text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black leading-tight tracking-tight text-white font-sans text-balance">
+          <h1 className="hero-title-float text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black leading-tight tracking-tight font-sans text-balance animate-fade-in-up" style={{ animationDelay: '100ms' }}>
             {/* Arabic line: split by WORD (letters must stay connected in Arabic) */}
-            <span dir="rtl" className="relative block">
-              <span className="hero-glow-pulse block" style={{ textShadow: '0px 2px 8px rgba(0,0,0,0.75)' }}>
+            <span dir="rtl" className="relative block text-[#1C1C1C]">
+              <span className="hero-glow-pulse block" style={{ textShadow: 'none' }}>
                 {arabicWords.map((word, i) => (
                   <span
                     key={`ar-${i}`}
@@ -122,14 +140,14 @@ export default function Home() {
             </span>
 
             {/* Animated gold rule between the two lines */}
-            <span className="hero-gold-line block h-[2px] w-40 sm:w-56 md:w-72 mx-auto my-4 rounded-full bg-gradient-to-r from-transparent via-[#e9c874] to-transparent" />
+            <span className="hero-gold-line block h-[3px] w-40 sm:w-56 md:w-72 mx-auto my-4 rounded-full bg-gradient-to-r from-transparent via-[#D4A574] to-transparent animate-fade-in-up" style={{ animationDelay: '200ms' }} />
 
             {/* Latin line: split by WORD, then by LETTER, so no word breaks mid-air.
                 Each letter is its own inline box, so the line has to be pinned
                 LTR — under the Arabic layout the boxes would otherwise lay out
                 right-to-left and spell the name backwards. */}
-            <span dir="ltr" className="relative block text-3xl sm:text-4xl md:text-5xl font-bold uppercase text-balance">
-              <span className="hero-glow-pulse block opacity-95" style={{ textShadow: '0px 2px 8px rgba(0,0,0,0.75)' }}>
+            <span dir="ltr" className="relative block text-2xl sm:text-4xl md:text-5xl font-bold uppercase text-balance text-[#2A2A2A] animate-fade-in-up" style={{ animationDelay: '300ms' }}>
+              <span className="hero-glow-pulse block opacity-95" style={{ textShadow: 'none' }}>
                 {latinWordChars.map((chars, w) => (
                   <React.Fragment key={`enw-${w}`}>
                     <span className="inline-block whitespace-nowrap">
@@ -164,28 +182,24 @@ export default function Home() {
             </span>
           </h1>
 
-          <p className="text-base sm:text-lg md:text-xl text-white/95 max-w-[640px] mx-auto leading-relaxed mt-6 mb-10 text-balance" style={{ textShadow: '0px 2px 8px rgba(0,0,0,0.7)' }}>
-            {t.rich('heroLead', { b: (chunks) => <strong>{chunks}</strong> })}
+          <p className="text-base sm:text-lg md:text-xl text-[#5C5C5C] max-w-[640px] mx-auto leading-relaxed mt-6 mb-10 text-balance animate-fade-in-up" style={{ animationDelay: '400ms' }}>
+            {t.rich('heroLead', { b: (chunks) => <strong className="text-[#C0392B] font-bold">{chunks}</strong> })}
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-5 justify-center items-center">
+          <div className="flex flex-col sm:flex-row gap-5 justify-center items-center animate-fade-in-up" style={{ animationDelay: '500ms' }}>
             <Link 
               href="/menu" 
-              className="w-full sm:w-auto inline-block px-10 py-4 bg-[#A52A2A] hover:bg-[#8B0000] text-white rounded-md font-bold text-base sm:text-lg shadow-[0_4px_20px_rgba(165,42,42,0.4)] hover:shadow-[0_0_15px_rgba(165,42,42,0.8)] transition-all duration-300 ease-out hover:scale-[1.03] text-center cursor-pointer"
+              className="w-full sm:w-auto inline-block px-10 py-4 bg-[#C0392B] hover:bg-[#A93226] text-white rounded-md font-bold text-base sm:text-lg shadow-[0_8px_24px_rgba(192,57,43,0.25)] transition-all ease-out hover:-translate-y-[2px] text-center cursor-pointer"
+              style={{ transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)' }}
             >
               {t('heroCtaMenu')}
             </Link>
-            <button 
-              onClick={() => setReservationOpen(true)}
-              className="w-full sm:w-auto px-8 py-4 bg-white/10 backdrop-blur-sm border border-white/40 hover:bg-white/20 hover:text-white text-white/90 rounded-md font-bold text-base sm:text-lg transition-all duration-300 cursor-pointer text-center"
-            >
-              {t('heroCtaReserve')}
-            </button>
+
           </div>
         </div>
 
         {/* Floating Scroll Indicator */}
-        <div className="hidden sm:flex absolute bottom-8 left-1/2 transform -translate-x-1/2 flex-col items-center gap-2 z-20 cursor-pointer" onClick={() => {
+        <div className="hidden sm:flex absolute bottom-8 left-1/2 transform -translate-x-1/2 flex-col items-center gap-2 z-20 cursor-pointer animate-fade-in-up" style={{ animationDelay: '600ms' }} onClick={() => {
             const nextSection = document.getElementById('philosophy-section');
             if (nextSection) {
               nextSection.scrollIntoView({ behavior: 'smooth' });
@@ -193,151 +207,153 @@ export default function Home() {
               window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
             }
           }}>
-          <span className="text-white/60 text-xs tracking-widest uppercase font-semibold">{t('scrollHint')}</span>
-          <div className="w-6 h-10 rounded-full border border-white/30 flex justify-center p-1 backdrop-blur-sm bg-black/20">
-            <div className="w-1 h-1.5 rounded-full bg-white/80 mt-1" />
+          <span className="text-[#C0392B] text-xs tracking-widest uppercase font-semibold">{t('scrollHint')}</span>
+          <div className="w-6 h-10 rounded-full border border-[#C0392B]/40 flex justify-center p-1 backdrop-blur-[2px] bg-white/30">
+            <div className="w-1 h-1.5 rounded-full bg-[#C0392B] mt-1 animate-pulse" />
           </div>
         </div>
       </section>
 
       {/* Main Container for the rest of the content */}
-      <div id="philosophy-section" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-24 space-y-24 relative z-10 text-[#333333]">
+      <div id="philosophy-section" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-24 space-y-14 sm:space-y-20 lg:space-y-24 relative z-10 text-[#333333]">
         {/* THE DIWAN PHILOSOPHY & STORY */}
-        <section className="bg-white rounded-md p-8 sm:p-14 border border-[#E5E5E5] hover:border-[#A52A2A]/40 text-start card-shadow hover:shadow-2xl hover:shadow-[#A52A2A]/5 transition-all duration-500 space-y-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <section className="relative overflow-hidden bg-gradient-to-br from-[#FAF8F5] via-[#FCFAF7] to-white rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-10 lg:p-16 border border-[#EBE6DD] shadow-[0_12px_40px_rgba(165,42,42,0.03)] hover:shadow-[0_20px_50px_rgba(165,42,42,0.08)] hover:border-[#A52A2A]/20 transition-all duration-700 group/section">
+          {/* Subtle Arabesque Watermark Ornament Background */}
+          <div className="absolute -right-16 -bottom-16 w-64 h-64 opacity-[0.02] pointer-events-none select-none text-[#A52A2A]">
+            <Compass className="w-full h-full rotate-45" />
+          </div>
+          <div className="absolute -left-16 -top-16 w-64 h-64 opacity-[0.02] pointer-events-none select-none text-[#A52A2A]">
+            <Compass className="w-full h-full -rotate-12" />
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             
-            {/* Visual story accent */}
-            <div className="lg:col-span-4 relative h-[250px] rounded-md overflow-hidden border border-[#E5E5E5]">
-              <ImageHover
-                src="https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&w=600&q=80"
-                alt={t('storyImageAlt')}
-              />
+            {/* Visual story accent with premium overlapping images & animations */}
+            <div className="lg:col-span-5 relative flex items-center justify-center">
+              {/* Back Gold/Bronze Decorative Frame Accent */}
+              <div className="absolute -inset-3 rounded-[2.5rem] border-[1.5px] border-[#D4AC0D]/20 scale-95 group-hover/section:scale-100 transition-all duration-700 ease-out" />
+              
+              {/* Main Image Container */}
+              <div className="relative w-full aspect-[4/3] sm:aspect-[1.1] md:aspect-[1.2] lg:aspect-square rounded-[2rem] overflow-hidden border border-[#E5E5E5] shadow-xl z-10">
+                <ImageHover
+                  src="/images/menu/arabi.webp"
+                  alt={t('storyImageAlt')}
+                  imageClassName="object-cover"
+                />
+              </div>
+
+              {/* Overlapping Secondary Image: hidden on xs to avoid overflow when stacked */}
+              <div className="hidden sm:block absolute bottom-[-24px] right-[-16px] rtl:right-auto rtl:left-[-16px] w-[140px] h-[140px] sm:w-[160px] sm:h-[160px] lg:w-[170px] lg:h-[170px] rounded-2xl overflow-hidden border-4 border-white shadow-2xl z-20 transition-all duration-500 hover:scale-105 group-hover/section:translate-y-[-8px]">
+                <Image
+                  src="/images/menu/shawarma-sandwich.webp"
+                  alt="Shawarma"
+                  fill
+                  className="object-cover"
+                  referrerPolicy="no-referrer"
+                />
+              </div>
+
+              {/* Floating Gold/Red Circular Stamp Badge */}
+              <div className="absolute -top-6 -left-4 rtl:left-auto rtl:-right-4 w-20 h-20 bg-[#C0392B] rounded-full border-2 border-[#D4AC0D]/30 flex flex-col items-center justify-center text-white shadow-lg rotate-[-12px] group-hover/section:rotate-0 transition-transform duration-500 ease-out z-20 select-none">
+                <Compass className="w-5 h-5 text-[#D4AC0D] animate-[spin_12s_linear_infinite] mb-0.5" />
+                <span className="text-[10px] font-bold tracking-wider font-sans uppercase text-[#D4AC0D]">مذاق أصيل</span>
+              </div>
             </div>
 
-            {/* Narrative text */}
-            <div className="lg:col-span-8 space-y-5">
-              <div className="flex items-center gap-2 text-[#A52A2A] font-bold text-xs">
-                <Award className="w-4 h-4 text-[#A52A2A]" />
+            {/* Narrative text & details */}
+            <div className="lg:col-span-7 space-y-6 text-start">
+              
+              {/* Premium Badge framed by Gold Lines */}
+              <div className="flex items-center gap-3 text-[#A52A2A] font-bold text-xs uppercase tracking-widest select-none">
+                <span className="w-8 h-[1px] bg-gradient-to-r from-transparent to-[#A52A2A]/40" />
+                <Award className="w-4 h-4 text-[#A52A2A] shrink-0" />
                 <span>{t('storyBadge')}</span>
+                <span className="w-8 h-[1px] bg-gradient-to-l from-transparent to-[#A52A2A]/40" />
               </div>
               
-              <h2 className="text-2xl sm:text-3xl font-extrabold font-sans text-[#333333] leading-snug">
+              {/* Heading with styled highlight */}
+              <h2 className="text-3xl sm:text-4xl font-extrabold font-sans text-[#2A2A2A] leading-tight">
                 {t('storyTitle')}
               </h2>
               
-              <p className="text-base sm:text-lg text-[#333333]/85 leading-relaxed">
-              {t('storyBody')}
-            </p>
+              {/* Beautiful paragraph */}
+              <p className="text-base sm:text-lg text-[#555555] leading-relaxed">
+                {t('storyBody')}
+              </p>
 
-              <div className="pt-3 flex flex-wrap gap-6 justify-start text-xs text-[#333333]/80 font-bold">
-                <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#A52A2A]" /> {t('pillFresh')}</span>
-                <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#A52A2A]" /> {t('pillBread')}</span>
-                <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#A52A2A]" /> {t('pillHalal')}</span>
+              {/* Features grid with modern styled cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-[#EBE6DD]">
+                
+                {/* Card 1: Fresh meat */}
+                <div className="bg-white/60 border border-[#EBE6DD] rounded-2xl p-5 flex flex-col gap-3 hover:bg-white hover:border-[#A52A2A]/30 hover:shadow-lg transition-all duration-300 group/card">
+                  <div className="w-10 h-10 rounded-xl bg-[#A52A2A]/8 text-[#A52A2A] flex items-center justify-center group-hover/card:bg-[#A52A2A] group-hover/card:text-white transition-colors duration-300">
+                    <Utensils className="w-5 h-5" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="font-extrabold text-sm sm:text-base text-[#2A2A2A]">
+                      {t('pillFresh')}
+                    </h3>
+                    <p className="text-xs text-[#666666] leading-normal font-medium">
+                      {t('pillFreshDesc')}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Card 2: Hot Bread */}
+                <div className="bg-white/60 border border-[#EBE6DD] rounded-2xl p-5 flex flex-col gap-3 hover:bg-white hover:border-[#A52A2A]/30 hover:shadow-lg transition-all duration-300 group/card">
+                  <div className="w-10 h-10 rounded-xl bg-[#A52A2A]/8 text-[#A52A2A] flex items-center justify-center group-hover/card:bg-[#A52A2A] group-hover/card:text-white transition-colors duration-300">
+                    <Flame className="w-5 h-5" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="font-extrabold text-sm sm:text-base text-[#2A2A2A]">
+                      {t('pillBread')}
+                    </h3>
+                    <p className="text-xs text-[#666666] leading-normal font-medium">
+                      {t('pillBreadDesc')}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Card 3: Halal Certified */}
+                <div className="bg-white/60 border border-[#EBE6DD] rounded-2xl p-5 flex flex-col gap-3 hover:bg-white hover:border-[#A52A2A]/30 hover:shadow-lg transition-all duration-300 group/card">
+                  <div className="w-10 h-10 rounded-xl bg-[#A52A2A]/8 text-[#A52A2A] flex items-center justify-center group-hover/card:bg-[#A52A2A] group-hover/card:text-white transition-colors duration-300">
+                    <ShieldCheck className="w-5 h-5" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="font-extrabold text-sm sm:text-base text-[#2A2A2A]">
+                      {t('pillHalal')}
+                    </h3>
+                    <p className="text-xs text-[#666666] leading-normal font-medium">
+                      {t('pillHalalDesc')}
+                    </p>
+                  </div>
+                </div>
+
               </div>
             </div>
 
           </div>
         </section>
 
-        {/* CURATED MASTERPIECES SHOWCASE */}
-        <section className="space-y-10 text-start">
-          <div className="max-w-xl me-auto">
-            <span className="text-xs font-bold text-[#A52A2A] tracking-wider uppercase block mb-1">{t('bestsellersBadge')}</span>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-[#333333]">{t('bestsellersTitle')}</h2>
-            <p className="text-sm sm:text-base text-[#333333]/75 mt-1.5">{t('bestsellersLead')}</p>
+        {/* CURATED MASTERPIECES SHOWCASE & MENU CTA */}
+        <div className="relative">
+          <BestsellersSlider />
+
+          <div className="text-center -mt-4 sm:-mt-6 relative z-30 flex justify-center">
+            <Link href="/menu" className="inline-flex items-center gap-3 px-8 py-3.5 bg-white border border-[#EBE6DD] hover:border-[#A52A2A] text-[#A52A2A] rounded-full font-extrabold text-sm sm:text-base transition-all duration-500 shadow-lg hover:shadow-xl group hover:-translate-y-1">
+              <span>{t('viewFullMenu')}</span>
+              <div className="w-8 h-8 rounded-full bg-[#A52A2A]/10 flex items-center justify-center group-hover:bg-[#A52A2A] text-[#A52A2A] group-hover:text-white transition-colors duration-300">
+                <ArrowRight className="w-4 h-4 rtl:rotate-180 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform" />
+              </div>
+            </Link>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {bestsellers.map((item) => {
-              const size: SandwichSize = selectedSizes[item.id] ?? 'small';
-              const orderedItem = withSizeVariant(item, size);
-              const names = displayNames(item.name, locale);
-              const options = {
-                baseId: item.id,
-                size: item.hasSizeOption ? size : undefined
-              };
-
-              return (
-              <TiltCard
-                key={item.id}
-                className="h-full"
-                innerClassName="flex flex-col"
-              >
-                {/* Photo container */}
-                <div className="relative h-48 w-full overflow-hidden">
-                  <ImageHover
-                    src={item.image}
-                    alt={names.primary}
-                  />
-                  {item.tag && (
-                    <span className="absolute top-3 end-3 z-10 pointer-events-none whitespace-nowrap px-2 py-0.5 text-[9px] font-bold bg-[#A52A2A] text-white rounded-md shadow-sm">
-                      {getLocalized(item.tag, locale)}
-                    </span>
-                  )}
-                </div>
-
-                {/* Content */}
-                <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                  <div className="space-y-1.5">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <h3 className="font-extrabold text-base sm:text-lg text-[#333333] group-hover:text-[#A52A2A] transition-colors">{names.primary}</h3>
-                      <span className="num text-[#A52A2A] font-bold text-base font-mono">{formatPrice(orderedItem.price, locale)}</span>
-                    </div>
-                    <p className="bidi-follow text-xs sm:text-sm text-[#333333]/60 font-mono uppercase tracking-wide mt-1">{names.secondary}</p>
-
-                    {/* Size picker: small or large sandwich */}
-                    {item.hasSizeOption && (
-                      <div className="pt-2 space-y-1.5">
-                        <p className="text-[10px] font-bold text-[#333333]/70">{tm('chooseSize')}:</p>
-                        <div className="flex gap-2">
-                          {(['small', 'large'] as SandwichSize[]).map((option) => (
-                            <button
-                              key={option}
-                              onClick={() => setSelectedSizes(prev => ({ ...prev, [item.id]: option }))}
-                              aria-pressed={size === option}
-                              className={`flex-1 min-h-[40px] px-2 py-1.5 rounded-md text-[11px] font-bold border transition-all duration-300 cursor-pointer ${
-                                size === option
-                                  ? 'bg-[#A52A2A] text-white border-[#A52A2A] shadow-sm'
-                                  : 'bg-white text-[#333333]/70 border-[#E5E5E5] hover:bg-[#E5E5E5]'
-                              }`}
-                            >
-                              <span className="block">{option === 'small' ? tm('sizeSmall') : tm('sizeLarge')}</span>
-                              <span className="num block text-[9px] font-mono opacity-70">
-                                {formatPrice(sizePrice(item, option), locale)}
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  <button
-                    onClick={() => addToCart(options)}
-                    className="w-full py-2.5 bg-[#A52A2A] hover:bg-[#8B0000] text-white font-bold text-xs rounded-md flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm hover:shadow"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>{t('addToOrder')}</span>
-                  </button>
-                </div>
-              </TiltCard>
-              );
-            })}
-          </div>
-
-          <div className="text-center pt-2">
-            <Link href="/menu" className="inline-flex items-center gap-2 text-[#A52A2A] hover:text-[#8B0000] font-extrabold text-base transition-colors group">
-            {t('viewFullMenu')}
-            <ArrowRight className="w-5 h-5 rtl:rotate-180 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" />
-          </Link>
-          </div>
-        </section>
+        </div>
 
         {/* SERENE TESTIMONIAL & AMBIANCE ACCENT */}
-        <section className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center text-start">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch text-start">
 
           {/* Guest reviews slider (Google screenshots) */}
-          <div className="md:col-span-7">
+          <div className="lg:col-span-7 xl:col-span-8 flex flex-col">
             <ReviewSlider />
           </div>
 
@@ -346,54 +362,45 @@ export default function Home() {
             href="https://www.google.com/maps/search/?api=1&query=15_L1%2C+Persiaran+Putra+Sulaiman%2C+68000+Ampang+Jaya%2C+Selangor"
             target="_blank"
             rel="noreferrer"
-            className="md:col-span-5 bg-[#333333] rounded-md border border-[#A52A2A]/20 hover:border-[#A52A2A]/60 overflow-hidden relative flex flex-col justify-end min-h-[280px] p-8 text-start shadow-lg hover:shadow-2xl hover:shadow-[#A52A2A]/10 transition-all duration-500 text-white group"
+            className="lg:col-span-5 xl:col-span-4 bg-[#111111] rounded-[2rem] overflow-hidden relative flex flex-col justify-end p-8 sm:p-10 text-start shadow-[0_20px_50px_rgba(0,0,0,0.15)] hover:shadow-[0_20px_60px_rgba(165,42,42,0.2)] hover:-translate-y-1 transition-all duration-500 text-white group h-full min-h-[360px]"
           >
             <div className="absolute inset-0 z-0">
               <Image 
-                src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=80" 
+                src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=800&q=80" 
                 alt={t('mapImageAlt')}
                 fill
-                className="object-cover object-center grayscale opacity-10 brightness-[0.4]"
+                className="object-cover object-center opacity-40 brightness-50 group-hover:scale-105 transition-transform duration-700 ease-out"
                 referrerPolicy="no-referrer"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#333333] via-[#333333]/80 to-transparent z-10" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#111111]/80 to-transparent z-10" />
+              <div className="absolute inset-0 bg-gradient-to-bl from-transparent via-transparent to-[#A52A2A]/20 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
             </div>
 
-            <div className="relative z-20 space-y-2">
-              <div className="w-8 h-8 bg-white/10 rounded-md flex items-center justify-center mb-1 text-[#A52A2A]">
-                <MapPin className="w-4 h-4 animate-bounce" />
+            <div className="relative z-20 flex flex-col h-full justify-between">
+              <div className="flex justify-between items-start">
+                 <div className="w-14 h-14 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center border border-white/10 text-[#D4AC0D] shadow-lg group-hover:rotate-12 transition-transform duration-500">
+                   <MapPin className="w-7 h-7" />
+                 </div>
+                 <div className="w-10 h-10 bg-[#C0392B] rounded-full flex items-center justify-center shadow-lg shadow-[#C0392B]/30 group-hover:bg-[#A93226] group-hover:scale-110 transition-all duration-300">
+                   <ArrowRight className="w-4 h-4 text-white ltr:-rotate-45 rtl:rotate-[135deg]" />
+                 </div>
               </div>
-              <h4 className="font-extrabold text-base sm:text-lg text-white">{t('locationTitle')}</h4>
-              <p className="text-sm sm:text-base text-white/80 leading-relaxed">
-                {t('locationBody')}
-              </p>
-              <div className="inline-flex items-center gap-1.5 text-xs text-[#A52A2A] font-bold mt-2">
-                <span>{tc('mapsLabel')}</span>
-                <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0 ltr:rotate-180" />
+              <div className="space-y-4 mt-auto pt-16">
+                <h4 className="font-extrabold text-2xl sm:text-3xl text-white tracking-tight">{t('locationTitle')}</h4>
+                <p className="text-base text-gray-300 leading-relaxed font-medium">
+                  {t('locationBody')}
+                </p>
+                <div className="inline-flex items-center gap-2 text-sm text-[#D4AC0D] font-bold mt-2 uppercase tracking-widest group-hover:translate-x-2 rtl:group-hover:-translate-x-2 transition-transform">
+                  <span>{tc('mapsLabel')}</span>
+                  <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+                </div>
               </div>
             </div>
           </a>
 
         </section>
 
-        {/* INTERACTIVE RESERVATION BANNER */}
-        <section className="bg-white rounded-md p-8 sm:p-12 border border-[#E5E5E5] hover:border-[#A52A2A]/40 text-center sm:text-start relative flex flex-col sm:flex-row items-center justify-between gap-8 card-shadow hover:shadow-2xl hover:shadow-[#A52A2A]/5 transition-all duration-500">
-          <div className="space-y-2 max-w-xl">
-            <h3 className="text-xl sm:text-2xl font-black text-[#333333]">{t('reserveBannerTitle')}</h3>
-            <p className="text-sm sm:text-base text-[#333333]/80 leading-relaxed">
-              {t('reserveBannerBody')}
-            </p>
-          </div>
-          
-          <div className="shrink-0">
-            <button 
-              onClick={() => setReservationOpen(true)}
-              className="px-10 py-4 bg-[#333333] hover:bg-[#A52A2A] text-white font-extrabold text-base sm:text-lg rounded-md transition-all shadow-md cursor-pointer border border-[#A52A2A]/20"
-            >
-              {t('reserveBannerCta')}
-            </button>
-          </div>
-        </section>
+
 
       </div>
     </SharedLayout>

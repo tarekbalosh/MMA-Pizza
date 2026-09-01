@@ -23,7 +23,7 @@ export default function WhatsAppButton() {
         onClick={() => setIsModalOpen(!isModalOpen)}
         aria-label={label}
         title={label}
-        className="fixed bottom-5 end-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#3A9C52] text-white shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition-all duration-300 hover:bg-[#2F8443] hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#3A9C52] md:h-16 md:w-16 cursor-pointer"
+        className="fixed bottom-5 end-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#3A9C52] text-white shadow-[0_12px_32px_rgba(58,156,82,0.65)] transition-all duration-300 hover:bg-[#2F8443] hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#3A9C52] md:h-16 md:w-16 cursor-pointer"
       >
         <svg
           viewBox="0 0 24 24"

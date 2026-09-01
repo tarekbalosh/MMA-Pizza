@@ -25,12 +25,6 @@ interface AppContextType {
   setCartOpen: (open: boolean) => void;
   totalCartPrice: number;
   totalCartCount: number;
-  reservationOpen: boolean;
-  setReservationOpen: (open: boolean) => void;
-  reservationSuccess: boolean;
-  setReservationSuccess: (success: boolean) => void;
-  bookingCode: string;
-  setBookingCode: (code: string) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -82,9 +76,6 @@ function readCart(): CartEntry[] {
 export function Providers({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartEntry[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
-  const [reservationOpen, setReservationOpen] = useState(false);
-  const [reservationSuccess, setReservationSuccess] = useState(false);
-  const [bookingCode, setBookingCode] = useState('');
 
   /**
    * Guards the write-back effect. Without it the effect fires once on mount
@@ -162,12 +153,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
       setCartOpen,
       totalCartPrice,
       totalCartCount,
-      reservationOpen,
-      setReservationOpen,
-      reservationSuccess,
-      setReservationSuccess,
-      bookingCode,
-      setBookingCode
     }}>
       {children}
     </AppContext.Provider>
