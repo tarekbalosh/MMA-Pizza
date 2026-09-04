@@ -10,7 +10,7 @@ import {
   Clock, 
   ShoppingBag, 
   Plus, 
-  Calendar, 
+  
   Check, 
   Utensils, 
   Leaf, 
@@ -74,48 +74,92 @@ export default function Home() {
           opacity: 0;
         }
         @keyframes kenBurns {
-          0% { transform: scale(1); }
-          100% { transform: scale(1.08); }
+          0% { transform: scale(1) translateX(0); }
+          100% { transform: scale(1.06) translateX(-1%); }
         }
         .hero-ken-burns {
-          animation: kenBurns 20s ease-in-out infinite alternate;
+          animation: kenBurns 22s ease-in-out infinite alternate;
+        }
+        @keyframes statCountIn {
+          from { opacity: 0; transform: translateY(12px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .stat-item {
+          animation: statCountIn 0.7s cubic-bezier(0.4, 0, 0.2, 1) both;
+        }
+        @keyframes shimmerBar {
+          0% { background-position: -200% center; }
+          100% { background-position: 200% center; }
+        }
+        .hero-divider-shimmer {
+          background: linear-gradient(90deg, transparent, #D4A574 40%, #F5D89A 50%, #D4A574 60%, transparent);
+          background-size: 200% 100%;
+          animation: shimmerBar 3.5s linear 2s infinite;
         }
       `}</style>
       {/* IMMERSIVE FULL-WIDTH LIGHT HERO BANNER */}
       <section 
         id="hero" 
-        className="relative w-full h-[100vh] min-h-[600px] flex items-center justify-center overflow-hidden bg-gradient-to-tr from-[#FFFFFF] to-[#FAF7F2]"
+        className="relative w-full h-[100vh] min-h-[640px] flex flex-col items-center justify-center overflow-hidden"
+        style={{ background: 'linear-gradient(135deg, #FFFDF9 0%, #FDF8F0 35%, #FAF4E8 60%, #FBF7F0 100%)' }}
       >
-        {/* Full Screen Background Image */}
+        {/* Full Screen Background Image - fades softly into the cream bg */}
         <Image
           src="/images/shawarma-hero.jpg"
           alt={t('heroImageAlt')}
           priority
           fill
           sizes="100vw"
-          quality={50}
+          quality={55}
           className="absolute inset-0 object-cover hero-ken-burns"
           referrerPolicy="no-referrer"
         />
-        {/* Light overlay gradient */}
-        <div className="absolute inset-0 bg-gradient-to-b from-white/[0.92] via-white/[0.70] to-white/[0.95] z-0" />
-        
-        {/* Grain/noise layer */}
+
+        {/* Multi-layer overlay: strong white fade on sides, gentle cream veil across center */}
+        <div className="absolute inset-0 z-0" style={{
+          background: 'linear-gradient(180deg, rgba(255,253,249,0.97) 0%, rgba(253,248,240,0.82) 30%, rgba(250,244,232,0.76) 55%, rgba(251,247,240,0.91) 80%, rgba(255,253,249,0.98) 100%)'
+        }} />
+        {/* Radial vignette: bright in the center, soft warm edges */}
+        <div className="absolute inset-0 z-0 pointer-events-none" style={{
+          background: 'radial-gradient(ellipse 80% 70% at 50% 50%, transparent 20%, rgba(255,253,249,0.45) 60%, rgba(255,252,245,0.88) 100%)'
+        }} />
+
+        {/* Grain/noise texture layer */}
         <div 
-          className="absolute inset-0 z-0 opacity-[0.03] mix-blend-overlay pointer-events-none" 
+          className="absolute inset-0 z-0 opacity-[0.025] mix-blend-multiply pointer-events-none" 
           style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E")' }} 
         />
 
-        {/* Content Container (Center Aligned) */}
-        <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center pt-16">
-          <div className="inline-flex items-center justify-center gap-2 px-5 py-2 bg-white/70 backdrop-blur-[12px] border border-[#E8E4DE] rounded-full text-xs font-bold text-[#1C1C1C] tracking-wide uppercase mb-6 shadow-sm animate-fade-in-up" style={{ animationDelay: '0ms' }}>
-            <Leaf className="w-4 h-4 text-[#A52A2A]" />
+        {/* Decorative arabesque corner accents */}
+        <div className="absolute top-0 left-0 w-56 h-56 opacity-[0.04] pointer-events-none" style={{ background: 'radial-gradient(circle, #C0392B 0%, transparent 70%)' }} />
+        <div className="absolute top-0 right-0 w-56 h-56 opacity-[0.04] pointer-events-none" style={{ background: 'radial-gradient(circle, #D4A574 0%, transparent 70%)' }} />
+        <div className="absolute bottom-0 left-0 w-72 h-32 opacity-[0.05] pointer-events-none" style={{ background: 'radial-gradient(ellipse, #D4A574 0%, transparent 70%)' }} />
+        <div className="absolute bottom-0 right-0 w-72 h-32 opacity-[0.05] pointer-events-none" style={{ background: 'radial-gradient(ellipse, #C0392B 0%, transparent 70%)' }} />
+
+        {/* Content Container */}
+        <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center flex flex-col items-center pt-20">
+
+          {/* Badge */}
+          <div 
+            className="inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full text-xs font-bold tracking-[0.12em] uppercase mb-7 animate-fade-in-up"
+            style={{
+              animationDelay: '0ms',
+              background: 'rgba(255,255,255,0.75)',
+              backdropFilter: 'blur(14px)',
+              border: '1px solid rgba(212,165,116,0.35)',
+              color: '#7A3B1E',
+              boxShadow: '0 2px 16px rgba(212,165,116,0.12), inset 0 1px 0 rgba(255,255,255,0.9)'
+            }}
+          >
+            <span style={{ color: '#C0392B' }}>✦</span>
             <span>{t('heroBadge')}</span>
+            <span style={{ color: '#C0392B' }}>✦</span>
           </div>
           
-          <h1 className="hero-title-float text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black leading-tight tracking-tight font-sans text-balance animate-fade-in-up" style={{ animationDelay: '100ms' }}>
-            {/* Arabic line: split by WORD (letters must stay connected in Arabic) */}
-            <span dir="rtl" className="relative block text-[#1C1C1C]">
+          {/* Main Title */}
+          <h1 className="hero-title-float text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black leading-tight tracking-tight font-sans text-balance animate-fade-in-up" style={{ animationDelay: '100ms' }}>
+            {/* Arabic line */}
+            <span dir="rtl" className="relative block" style={{ color: '#1A1008' }}>
               <span className="hero-glow-pulse block" style={{ textShadow: 'none' }}>
                 {arabicWords.map((word, i) => (
                   <span
@@ -124,30 +168,26 @@ export default function Home() {
                     style={{ animationDelay: `${0.15 + i * 0.18}s` }}
                   >
                     {word}
-                    {i < arabicWords.length - 1 ? ' ' : ''}
+                    {i < arabicWords.length - 1 ? ' ' : ''}
                   </span>
                 ))}
               </span>
-              {/* Aligned copy of the same text carrying the endless golden sweep */}
               <span aria-hidden="true" className="hero-sheen absolute inset-0 block">
                 {arabicWords.map((word, i) => (
                   <span key={`ars-${i}`} className="hero-word-static">
                     {word}
-                    {i < arabicWords.length - 1 ? ' ' : ''}
+                    {i < arabicWords.length - 1 ? ' ' : ''}
                   </span>
                 ))}
               </span>
             </span>
 
-            {/* Animated gold rule between the two lines */}
-            <span className="hero-gold-line block h-[3px] w-40 sm:w-56 md:w-72 mx-auto my-4 rounded-full bg-gradient-to-r from-transparent via-[#D4A574] to-transparent animate-fade-in-up" style={{ animationDelay: '200ms' }} />
+            {/* Decorative gold divider line */}
+            <span className="hero-gold-line hero-divider-shimmer block h-[2px] w-36 sm:w-52 md:w-64 mx-auto my-3 rounded-full animate-fade-in-up" style={{ animationDelay: '200ms' }} />
 
-            {/* Latin line: split by WORD, then by LETTER, so no word breaks mid-air.
-                Each letter is its own inline box, so the line has to be pinned
-                LTR — under the Arabic layout the boxes would otherwise lay out
-                right-to-left and spell the name backwards. */}
-            <span dir="ltr" className="relative block text-2xl sm:text-4xl md:text-5xl font-bold uppercase text-balance text-[#2A2A2A] animate-fade-in-up" style={{ animationDelay: '300ms' }}>
-              <span className="hero-glow-pulse block opacity-95" style={{ textShadow: 'none' }}>
+            {/* Latin subtitle */}
+            <span dir="ltr" className="relative block text-xl sm:text-3xl md:text-4xl font-semibold uppercase tracking-widest text-balance animate-fade-in-up" style={{ animationDelay: '300ms', color: '#5C3A1E', letterSpacing: '0.18em' }}>
+              <span className="hero-glow-pulse block opacity-90" style={{ textShadow: 'none' }}>
                 {latinWordChars.map((chars, w) => (
                   <React.Fragment key={`enw-${w}`}>
                     <span className="inline-block whitespace-nowrap">
@@ -161,7 +201,7 @@ export default function Home() {
                         </span>
                       ))}
                     </span>
-                    {w < latinWordChars.length - 1 ? ' ' : ''}
+                    {w < latinWordChars.length - 1 ? ' ' : ''}
                   </React.Fragment>
                 ))}
               </span>
@@ -175,41 +215,91 @@ export default function Home() {
                         </span>
                       ))}
                     </span>
-                    {w < latinWordChars.length - 1 ? ' ' : ''}
+                    {w < latinWordChars.length - 1 ? ' ' : ''}
                   </React.Fragment>
                 ))}
               </span>
             </span>
           </h1>
 
-          <p className="text-base sm:text-lg md:text-xl text-[#5C5C5C] max-w-[640px] mx-auto leading-relaxed mt-6 mb-10 text-balance animate-fade-in-up" style={{ animationDelay: '400ms' }}>
-            {t.rich('heroLead', { b: (chunks) => <strong className="text-[#C0392B] font-bold">{chunks}</strong> })}
+          {/* Lead text */}
+          <p 
+            className="text-base sm:text-lg text-balance max-w-[600px] mx-auto leading-relaxed mt-6 mb-8 animate-fade-in-up"
+            style={{ animationDelay: '400ms', color: '#6B4A2A' }}
+          >
+            {t.rich('heroLead', { b: (chunks) => <strong style={{ color: '#C0392B', fontWeight: 700 }}>{chunks}</strong> })}
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-5 justify-center items-center animate-fade-in-up" style={{ animationDelay: '500ms' }}>
+          {/* CTA Buttons */}
+          <div className="flex justify-center items-center mb-10 animate-fade-in-up" style={{ animationDelay: '500ms' }}>
             <Link 
               href="/menu" 
-              className="w-full sm:w-auto inline-block px-10 py-4 bg-[#C0392B] hover:bg-[#A93226] text-white rounded-md font-bold text-base sm:text-lg shadow-[0_8px_24px_rgba(192,57,43,0.25)] transition-all ease-out hover:-translate-y-[2px] text-center cursor-pointer"
-              style={{ transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)' }}
+              className="inline-flex items-center justify-center gap-2 px-10 py-4 rounded-xl font-bold text-base text-white cursor-pointer transition-all duration-300 hover:-translate-y-1"
+              style={{
+                background: 'linear-gradient(135deg, #C0392B 0%, #96281B 100%)',
+                boxShadow: '0 8px 28px rgba(192,57,43,0.28), 0 2px 8px rgba(192,57,43,0.15), inset 0 1px 0 rgba(255,255,255,0.15)'
+              }}
             >
+              <Utensils className="w-4 h-4" />
               {t('heroCtaMenu')}
             </Link>
+          </div>
 
+          {/* Stats Row */}
+          <div 
+            className="flex items-stretch justify-center gap-0 animate-fade-in-up"
+            style={{ animationDelay: '650ms' }}
+          >
+            {[
+              { num: t('statDishesNum'), label: t('statDishesLabel') },
+              { num: t('statRatingNum'), label: t('statRatingLabel') },
+              { num: t('statYearsNum'), label: t('statYearsLabel') },
+            ].map((stat, i) => (
+              <div 
+                key={i}
+                className="stat-item flex-1 flex flex-col items-center justify-center px-6 py-4 relative"
+                style={{
+                  animationDelay: `${700 + i * 100}ms`,
+                  borderRight: i < 2 ? '1px solid rgba(212,165,116,0.3)' : 'none',
+                }}
+              >
+                <span 
+                  className="text-2xl sm:text-3xl font-black leading-none mb-1"
+                  style={{ color: '#C0392B', fontVariantNumeric: 'tabular-nums' }}
+                >
+                  {stat.num}
+                </span>
+                <span 
+                  className="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-center"
+                  style={{ color: '#8C5A35', letterSpacing: '0.1em' }}
+                >
+                  {stat.label}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
 
         {/* Floating Scroll Indicator */}
-        <div className="hidden sm:flex absolute bottom-8 left-1/2 transform -translate-x-1/2 flex-col items-center gap-2 z-20 cursor-pointer animate-fade-in-up" style={{ animationDelay: '600ms' }} onClick={() => {
+        <div 
+          className="hidden sm:flex absolute bottom-8 left-1/2 -translate-x-1/2 flex-col items-center gap-2 z-20 cursor-pointer animate-fade-in-up" 
+          style={{ animationDelay: '800ms' }}
+          onClick={() => {
             const nextSection = document.getElementById('philosophy-section');
-            if (nextSection) {
-              nextSection.scrollIntoView({ behavior: 'smooth' });
-            } else {
-              window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
-            }
-          }}>
-          <span className="text-[#C0392B] text-xs tracking-widest uppercase font-semibold">{t('scrollHint')}</span>
-          <div className="w-6 h-10 rounded-full border border-[#C0392B]/40 flex justify-center p-1 backdrop-blur-[2px] bg-white/30">
-            <div className="w-1 h-1.5 rounded-full bg-[#C0392B] mt-1 animate-pulse" />
+            if (nextSection) nextSection.scrollIntoView({ behavior: 'smooth' });
+            else window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
+          }}
+        >
+          <span className="text-xs tracking-widest uppercase font-semibold" style={{ color: '#B5622A' }}>{t('scrollHint')}</span>
+          <div 
+            className="w-6 h-10 rounded-full flex justify-center p-1"
+            style={{
+              border: '1.5px solid rgba(192,57,43,0.35)',
+              background: 'rgba(255,255,255,0.5)',
+              backdropFilter: 'blur(4px)'
+            }}
+          >
+            <div className="w-1 h-1.5 rounded-full mt-1 animate-pulse" style={{ background: '#C0392B' }} />
           </div>
         </div>
       </section>
@@ -256,7 +346,7 @@ export default function Home() {
               {/* Floating Gold/Red Circular Stamp Badge */}
               <div className="absolute -top-6 -left-4 rtl:left-auto rtl:-right-4 w-20 h-20 bg-[#C0392B] rounded-full border-2 border-[#D4AC0D]/30 flex flex-col items-center justify-center text-white shadow-lg rotate-[-12px] group-hover/section:rotate-0 transition-transform duration-500 ease-out z-20 select-none">
                 <Compass className="w-5 h-5 text-[#D4AC0D] animate-[spin_12s_linear_infinite] mb-0.5" />
-                <span className="text-[10px] font-bold tracking-wider font-sans uppercase text-[#D4AC0D]">مذاق أصيل</span>
+                <span className="text-[10px] font-bold tracking-wider font-sans uppercase text-[#D4AC0D]">مذاق عربي</span>
               </div>
             </div>
 

@@ -123,7 +123,7 @@ export default function ContactPage() {
 
                 <button 
                   type="submit"
-                  className="w-full min-h-[44px] py-3.5 bg-[#333333] hover:bg-[#A52A2A] text-white font-extrabold rounded-md text-center shadow-lg transition-all duration-300 text-sm cursor-pointer flex items-center justify-center gap-2 border border-[#A52A2A]/20"
+                  className="w-full min-h-[44px] py-3.5 bg-[#25D366] hover:bg-[#128C7E] text-white font-extrabold rounded-md text-center shadow-lg shadow-[#25D366]/25 transition-all duration-300 text-sm cursor-pointer flex items-center justify-center gap-2 border border-[#25D366]/20"
                 >
                   <span>{t('submit')}</span>
                   <MessageCircle className="w-4 h-4" />
