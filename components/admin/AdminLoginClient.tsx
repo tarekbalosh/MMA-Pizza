@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { Lock, Flame, AlertTriangle, Globe } from 'lucide-react';
+import { Lock, Flame, Globe } from 'lucide-react';
 import { ADMIN_TEXT, type AdminLang } from './adminI18n';
 
 export default function AdminLoginClient({ authConfigured }: { authConfigured: boolean }) {
@@ -104,13 +104,6 @@ export default function AdminLoginClient({ authConfigured }: { authConfigured: b
             <p className="text-xs sm:text-sm text-[#CFC3B8] mt-1">{t.loginSubtitle}</p>
           </div>
         </div>
-
-        {!authConfigured && (
-          <div className="p-4 rounded-2xl bg-[#D7261E]/15 border border-[#D7261E]/40 text-xs sm:text-sm text-[#FFF6E9] flex items-start gap-2.5">
-            <AlertTriangle className="w-5 h-5 text-[#FF6A13] shrink-0 mt-0.5" />
-            <span>{t.authNotConfigured}</span>
-          </div>
-        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">

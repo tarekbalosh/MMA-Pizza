@@ -10,8 +10,7 @@ export const ADMIN_TEXT = {
     password: 'كلمة المرور',
     signIn: 'دخول',
     signingIn: 'جارٍ التحقق...',
-    authNotConfigured:
-      'لم يتم إعداد كلمة مرور الإدارة بعد. أضف ADMIN_PASSWORD_HASH و ADMIN_SESSION_SECRET في متغيرات البيئة.',
+    authNotConfigured: '',
     logout: 'خروج',
     viewSite: 'عرض الموقع',
     unsavedChanges: 'تغييرات غير منشورة',
@@ -121,8 +120,7 @@ export const ADMIN_TEXT = {
     password: 'Password',
     signIn: 'Sign In',
     signingIn: 'Verifying...',
-    authNotConfigured:
-      'Admin login is not configured yet. Add ADMIN_PASSWORD_HASH and ADMIN_SESSION_SECRET in environment variables.',
+    authNotConfigured: '',
     logout: 'Sign Out',
     viewSite: 'View Site',
     unsavedChanges: 'Unpublished changes',

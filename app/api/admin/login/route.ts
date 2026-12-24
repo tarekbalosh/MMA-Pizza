@@ -19,10 +19,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(request: NextRequest) {
   if (!isAuthConfigured()) {
     return NextResponse.json(
-      {
-        error:
-          'Admin authentication is not configured yet. Set ADMIN_PASSWORD_HASH and ADMIN_SESSION_SECRET in environment variables.'
-      },
+      { error: 'Login is temporarily unavailable.' },
       { status: 503 }
     );
   }
