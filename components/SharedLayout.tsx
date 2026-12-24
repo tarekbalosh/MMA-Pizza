@@ -440,9 +440,9 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                 <span className="w-1.5 h-4 rounded-full bg-gradient-to-b from-[#D7261E] to-[#FF6A13]" />
                 <span>{t('footer.navHeading')}</span>
               </h3>
-              <ul className="space-y-2.5 text-sm font-semibold">
+              <ul className="space-y-2.5 text-sm font-semibold text-start">
                 {mobileLinks.map(link => (
-                  <li key={link.href}>
+                  <li key={link.href} className="flex justify-start">
                     <Link
                       href={link.href}
                       className={`inline-flex items-center gap-2 transition-colors group ${
