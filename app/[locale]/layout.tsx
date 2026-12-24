@@ -9,6 +9,7 @@ import { routing, dirOf, type Locale } from '@/i18n/routing';
 import { HOME_KEYWORDS } from '@/lib/seoKeywords';
 import RestaurantSchema from '@/components/RestaurantSchema';
 import { SITE_URL, alternatesFor } from '@/lib/seo';
+import { readPublicMenu } from '@/lib/menuStorage';
 
 const cairo = Cairo({
   subsets: ['arabic', 'latin'],
@@ -102,6 +103,7 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  const menu = await readPublicMenu();
 
   return (
     <html
@@ -114,9 +116,9 @@ export default async function LocaleLayout({
         className="bg-[#1B1918] text-[#FFF6E9] antialiased font-sans"
       >
         <NextIntlClientProvider>
-          <Providers>{children}</Providers>
+          <Providers initialMenu={menu}>{children}</Providers>
         </NextIntlClientProvider>
-        <RestaurantSchema locale={locale as Locale} />
+        <RestaurantSchema locale={locale as Locale} menu={menu} />
       </body>
     </html>
   );

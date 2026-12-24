@@ -8,7 +8,6 @@ import LanguageSwitcher from './LanguageSwitcher';
 import WhatsAppButton from './WhatsAppButton';
 import { displayNames } from '@/lib/menuData';
 import { formatPrice } from '@/lib/format';
-import { isOpenNow, shiftedNow, KL_TIME_ZONE } from '@/lib/hours';
 import type { Locale } from '@/i18n/routing';
 import {
   Menu as MenuIcon,
@@ -21,11 +20,10 @@ import {
   ChevronRight,
   ShieldCheck,
   Check,
-  MapPin,
-  Clock,
   Phone,
   Utensils,
-  MessageCircle
+  MessageCircle,
+  Flame
 } from 'lucide-react';
 import { useApp } from '@/app/providers';
 
@@ -34,9 +32,13 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
   const locale = useLocale() as Locale;
   const t = useTranslations();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [klTime, setKlTime] = useState('');
-  const [openNow, setOpenNow] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  // Checkout delivery details
+  const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [checkoutError, setCheckoutError] = useState('');
 
   const {
     cart,
@@ -51,35 +53,30 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
     dismissToast
   } = useApp();
 
-  // Update KL Time & Scroll Event
+  // Scroll listener for header elevation
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 40);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
-    const updateTime = () => {
-      const now = shiftedNow();
-      const timeStr = now.toLocaleTimeString(
-        locale === 'ar' ? 'ar-MY-u-nu-latn' : 'en-MY',
-        { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: KL_TIME_ZONE }
-      );
-      setKlTime(timeStr);
-      setOpenNow(isOpenNow(now));
-    };
-
-    updateTime();
-    const interval = setInterval(updateTime, 30000);
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      clearInterval(interval);
-    };
-  }, [locale]);
-
-  // Send WhatsApp order (cart logic unchanged)
-  const handleCheckout = () => {
+  // Send WhatsApp order with customer name, phone, and delivery address
+  const handleCheckout = (e: React.FormEvent) => {
+    e.preventDefault();
     if (cart.length === 0) return;
+
+    const trimmedName = customerName.trim();
+    const trimmedPhone = customerPhone.trim();
+    const trimmedAddress = deliveryAddress.trim();
+
+    if (!trimmedName || !trimmedPhone || !trimmedAddress) {
+      setCheckoutError(t('cart.fillRequired'));
+      return;
+    }
+
+    setCheckoutError('');
 
     let message = `🍽️ *${t('whatsapp.orderHeader')}* 🍽️\n\n`;
     message += `${t('whatsapp.orderIntro')}\n`;
@@ -94,8 +91,10 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
       message += `\n🥖 *${t('whatsapp.rotiBundleApplied', { bundles: rotiSummary.bundles })}:* -${formatPrice(rotiSummary.discount)}\n`;
     }
 
-    message += `\n💵 *${t('whatsapp.orderTotal')}:* ${formatPrice(totalCartPrice)}\n`;
-    message += `📍 *${t('whatsapp.orderLocation')}*\n`;
+    message += `\n💵 *${t('whatsapp.orderTotal')}:* ${formatPrice(totalCartPrice)}\n\n`;
+    message += `👤 *${t('whatsapp.customerName')}:* ${trimmedName}\n`;
+    message += `📞 *${t('whatsapp.customerPhone')}:* ${trimmedPhone}\n`;
+    message += `📍 *${t('whatsapp.deliveryAddress')}:* ${trimmedAddress}\n\n`;
     message += `📱 ${t('whatsapp.orderFooter')}`;
 
     const encodedMessage = encodeURIComponent(message);
@@ -188,30 +187,11 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
 
           {/* Right Header Actions */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Kuala Lumpur Live Clock & Open/Closed Indicator */}
-            {klTime && (
-              <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono border bg-[#272220]/90 border-[#FFF6E9]/12 text-[#CFC3B8]">
-                <span className="relative flex w-2 h-2 shrink-0">
-                  {openNow && (
-                    <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping" />
-                  )}
-                  <span
-                    className={`relative w-2 h-2 rounded-full ${
-                      openNow ? 'bg-emerald-400' : 'bg-[#D7261E]'
-                    }`}
-                  />
-                </span>
-                <span>{t('common.klClock', { time: klTime })}</span>
-                <span className="w-px h-3.5 shrink-0 bg-[#FFF6E9]/15" />
-                <span
-                  className={`font-sans font-bold text-xs ${
-                    openNow ? 'text-emerald-400' : 'text-[#FF6A13]'
-                  }`}
-                >
-                  {t(openNow ? 'common.openNow' : 'common.closedNow')}
-                </span>
-              </div>
-            )}
+            {/* Online Orders Only Pill */}
+            <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold border bg-[#272220]/90 border-[#FF6A13]/30 text-[#FFF6E9]">
+              <Flame className="w-3.5 h-3.5 text-[#FF6A13] shrink-0" />
+              <span>{t('common.onlineOnly')}</span>
+            </div>
 
             {/* Language Switcher */}
             <div className="hidden sm:block">
@@ -317,15 +297,13 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                   onSwitched={() => setMobileMenuOpen(false)}
                 />
 
-                {klTime && (
-                  <div
-                    style={{ '--stagger': `${90 + (mobileLinks.length + 1) * 55}ms` } as React.CSSProperties}
-                    className="mobile-drawer-item flex items-center justify-center gap-2 py-1 text-sm text-[#CFC3B8]"
-                  >
-                    <span className="w-2 h-2 rounded-full bg-[#FF6A13] animate-pulse" />
-                    <span>{t('common.klClock', { time: klTime })}</span>
-                  </div>
-                )}
+                <div
+                  style={{ '--stagger': `${90 + (mobileLinks.length + 1) * 55}ms` } as React.CSSProperties}
+                  className="mobile-drawer-item flex items-center justify-center gap-2 py-1 text-xs font-bold text-[#FF6A13]"
+                >
+                  <Flame className="w-3.5 h-3.5" />
+                  <span>{t('common.onlineOnly')}</span>
+                </div>
               </div>
             </nav>
           </div>
@@ -367,8 +345,9 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                   >
                     MMA Pizza
                   </span>
-                  <span className="text-xs font-semibold text-[#FF6A13] tracking-wider uppercase mt-1.5 block">
-                    {t('common.brandSub')}
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FF6A13] mt-1.5">
+                    <Flame className="w-3.5 h-3.5 shrink-0" />
+                    <span>{t('common.onlineOnly')}</span>
                   </span>
                 </div>
               </Link>
@@ -480,49 +459,17 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
               </ul>
             </div>
 
-            {/* Column 3: Visit & Hours */}
+            {/* Column 3: Direct Contact & Online Notice */}
             <div className="lg:col-span-3 space-y-4">
               <h3 className="font-display text-lg font-bold uppercase tracking-wider text-[#FFF6E9] flex items-center gap-2">
                 <span className="w-1.5 h-4 rounded-full bg-gradient-to-b from-[#D7261E] to-[#FF6A13]" />
-                <span>{t('footer.visitHeading')}</span>
+                <span>{t('footer.contactHeading')}</span>
               </h3>
 
               <div className="space-y-3.5 text-sm">
-                <a
-                  href="https://www.google.com/maps/search/?api=1&query=15_L1%2C+Persiaran+Putra+Sulaiman%2C+68000+Ampang+Jaya%2C+Selangor"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-start gap-3 text-[#CFC3B8] hover:text-[#FFF6E9] transition-colors group"
-                >
-                  <MapPin className="w-4 h-4 text-[#FF6A13] shrink-0 mt-1" />
-                  <span className="leading-relaxed group-hover:underline">
-                    {t('common.address')}
-                  </span>
-                </a>
-
-                <div className="flex items-start gap-3 text-[#CFC3B8]">
-                  <Clock className="w-4 h-4 text-[#FF6A13] shrink-0 mt-1" />
-                  <div className="space-y-1">
-                    <span className="block text-[#FFF6E9] font-semibold">
-                      {t('common.hours')}
-                    </span>
-                    {klTime && (
-                      <span
-                        className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full border ${
-                          openNow
-                            ? 'bg-emerald-500/10 border-emerald-400/30 text-emerald-400'
-                            : 'bg-[#D7261E]/15 border-[#D7261E]/35 text-[#FF6A13]'
-                        }`}
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            openNow ? 'bg-emerald-400' : 'bg-[#D7261E]'
-                          }`}
-                        />
-                        {t(openNow ? 'common.openNow' : 'common.closedNow')}
-                      </span>
-                    )}
-                  </div>
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#1B1918] border border-[#FF6A13]/35 text-xs font-extrabold text-[#FFF6E9]">
+                  <Flame className="w-3.5 h-3.5 text-[#FF6A13] shrink-0" />
+                  <span>{t('common.onlineOnly')}</span>
                 </div>
 
                 <a
@@ -531,6 +478,16 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                 >
                   <Phone className="w-4 h-4 text-[#FF6A13] shrink-0" />
                   <span dir="ltr">{t('common.phoneDisplay')}</span>
+                </a>
+
+                <a
+                  href="https://wa.me/60182991650"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 text-[#CFC3B8] hover:text-[#FFF6E9] transition-colors font-semibold"
+                >
+                  <MessageCircle className="w-4 h-4 text-[#25D366] shrink-0" />
+                  <span>{t('footer.whatsappCta')}</span>
                 </a>
               </div>
             </div>
@@ -591,26 +548,38 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
           />
 
           <div className="absolute inset-y-0 start-0 max-w-full flex pe-10">
-            <div className="w-screen max-w-md bg-[#272220] border-e border-[#FFF6E9]/12 flex flex-col justify-between text-[#FFF6E9] shadow-2xl">
+            <form
+              onSubmit={handleCheckout}
+              className="w-screen max-w-md bg-[#272220] border-e border-[#FFF6E9]/12 flex flex-col justify-between text-[#FFF6E9] shadow-2xl"
+            >
               {/* Cart Header */}
-              <div className="p-6 border-b border-[#FFF6E9]/10 flex items-center justify-between bg-[#1B1918]/60">
-                <div className="flex items-center gap-2.5">
-                  <ShoppingBag className="w-5 h-5 text-[#FF6A13]" />
-                  <h3 className="font-display text-xl font-bold tracking-wide text-[#FFF6E9]">
-                    {t('cart.title')}
-                  </h3>
+              <div className="p-5 sm:p-6 border-b border-[#FFF6E9]/10 bg-[#1B1918]/70 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <ShoppingBag className="w-5 h-5 text-[#FF6A13]" />
+                    <h3 className="font-display text-xl font-bold tracking-wide text-[#FFF6E9]">
+                      {t('cart.title')}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setCartOpen(false)}
+                    className="p-2 rounded-lg bg-[#1B1918] hover:bg-[#D7261E] text-[#FFF6E9] border border-[#FFF6E9]/12 transition-colors cursor-pointer"
+                    aria-label={t('cart.close')}
+                  >
+                    <ChevronLeft className="w-5 h-5 rtl:rotate-180" />
+                  </button>
                 </div>
-                <button
-                  onClick={() => setCartOpen(false)}
-                  className="p-2 rounded-lg bg-[#1B1918] hover:bg-[#D7261E] text-[#FFF6E9] border border-[#FFF6E9]/12 transition-colors cursor-pointer"
-                  aria-label={t('cart.close')}
-                >
-                  <ChevronLeft className="w-5 h-5 rtl:rotate-180" />
-                </button>
+
+                {/* Clear Online-Orders-Only Notice inside Cart */}
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#272220] border border-[#FF6A13]/35 text-[11px] font-extrabold text-[#FF6A13]">
+                  <Flame className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t('common.onlineOnly')}</span>
+                </div>
               </div>
 
-              {/* Cart Body */}
-              <div className="flex-1 overflow-y-auto p-6 space-y-4">
+              {/* Cart Body (Items + Delivery Details Form) */}
+              <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
                 {cart.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-12">
                     <div className="w-20 h-20 bg-[#1B1918] border border-[#FFF6E9]/10 text-[#FF6A13] rounded-2xl flex items-center justify-center">
@@ -626,64 +595,68 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                     </div>
                   </div>
                 ) : (
-                  <div className="space-y-3.5">
-                    {cart.map(line => {
-                      const names = displayNames(line.menuItem.name, locale);
-                      return (
-                        <div
-                          key={line.key}
-                          className="p-4 bg-[#1B1918] border border-[#FFF6E9]/10 rounded-xl flex items-center justify-between gap-4 text-start"
-                        >
-                          <div className="w-12 h-12 rounded-lg overflow-hidden relative shrink-0 border border-[#FFF6E9]/12">
-                            <Image
-                              src={line.menuItem.image}
-                              alt={names.primary}
-                              fill
-                              className="object-cover"
-                              referrerPolicy="no-referrer"
-                            />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <h4 className="font-bold text-sm text-[#FFF6E9] truncate">
-                              {names.primary}
-                            </h4>
-                            <p
-                              dir={locale === 'ar' ? 'ltr' : 'rtl'}
-                              className="text-[11px] text-[#CFC3B8] truncate mt-0.5 uppercase font-mono text-start"
-                            >
-                              {names.secondary}
-                            </p>
-                          </div>
-
-                          <div className="shrink-0 text-end">
-                            <span className="num text-[#FF6A13] font-bold font-mono block text-sm">
-                              {formatPrice(line.menuItem.price * line.quantity, locale)}
-                            </span>
-
-                            {/* Quantity Editor */}
-                            <div className="flex items-center gap-2.5 mt-2 bg-[#272220] rounded-lg px-2 py-1 border border-[#FFF6E9]/12">
-                              <button
-                                onClick={() => updateQuantity(line.key, 1)}
-                                aria-label={t('cart.increase')}
-                                className="text-[#FFF6E9]/85 hover:text-[#FF6A13] cursor-pointer"
+                  <div className="space-y-4">
+                    <div className="space-y-3">
+                      {cart.map(line => {
+                        const names = displayNames(line.menuItem.name, locale);
+                        return (
+                          <div
+                            key={line.key}
+                            className="p-3.5 bg-[#1B1918] border border-[#FFF6E9]/10 rounded-xl flex items-center justify-between gap-3 text-start"
+                          >
+                            <div className="w-12 h-12 rounded-lg overflow-hidden relative shrink-0 border border-[#FFF6E9]/12">
+                              <Image
+                                src={line.menuItem.image}
+                                alt={names.primary}
+                                fill
+                                className="object-cover"
+                                referrerPolicy="no-referrer"
+                              />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <h4 className="font-bold text-sm text-[#FFF6E9] truncate">
+                                {names.primary}
+                              </h4>
+                              <p
+                                dir={locale === 'ar' ? 'ltr' : 'rtl'}
+                                className="text-[11px] text-[#CFC3B8] truncate mt-0.5 uppercase font-mono text-start"
                               >
-                                <Plus className="w-3.5 h-3.5" />
-                              </button>
-                              <span className="text-xs font-mono font-bold text-[#FFF6E9] min-w-[14px] text-center">
-                                {line.quantity}
+                                {names.secondary}
+                              </p>
+                            </div>
+
+                            <div className="shrink-0 text-end">
+                              <span className="num text-[#FF6A13] font-bold font-mono block text-sm">
+                                {formatPrice(line.menuItem.price * line.quantity, locale)}
                               </span>
-                              <button
-                                onClick={() => updateQuantity(line.key, -1)}
-                                aria-label={t('cart.decrease')}
-                                className="text-[#FFF6E9]/85 hover:text-[#D7261E] cursor-pointer"
-                              >
-                                <Minus className="w-3.5 h-3.5" />
-                              </button>
+
+                              {/* Quantity Editor */}
+                              <div className="flex items-center gap-2.5 mt-2 bg-[#272220] rounded-lg px-2 py-1 border border-[#FFF6E9]/12">
+                                <button
+                                  type="button"
+                                  onClick={() => updateQuantity(line.key, 1)}
+                                  aria-label={t('cart.increase')}
+                                  className="text-[#FFF6E9]/85 hover:text-[#FF6A13] cursor-pointer"
+                                >
+                                  <Plus className="w-3.5 h-3.5" />
+                                </button>
+                                <span className="text-xs font-mono font-bold text-[#FFF6E9] min-w-[14px] text-center">
+                                  {line.quantity}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => updateQuantity(line.key, -1)}
+                                  aria-label={t('cart.decrease')}
+                                  className="text-[#FFF6E9]/85 hover:text-[#D7261E] cursor-pointer"
+                                >
+                                  <Minus className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
 
                     {/* Roti 6-Piece Mix & Match Bundle Breakdown */}
                     {rotiSummary.totalRotiQty > 0 && (
@@ -711,20 +684,97 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
 
                     {/* Clear Button */}
                     <button
+                      type="button"
                       onClick={clearCart}
-                      className="w-full py-2.5 bg-[#D7261E]/15 hover:bg-[#D7261E]/25 border border-[#D7261E]/40 text-[#FFF6E9] rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all mt-6 cursor-pointer"
+                      className="w-full py-2 bg-[#D7261E]/15 hover:bg-[#D7261E]/25 border border-[#D7261E]/40 text-[#FFF6E9] rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5 text-[#FF6A13]" />
                       <span>{t('cart.clear')}</span>
                     </button>
+
+                    {/* Customer Delivery Details Form */}
+                    <div className="pt-4 border-t border-[#FFF6E9]/10 space-y-3 text-start">
+                      <h4 className="font-display text-base font-bold uppercase tracking-wider text-[#FFF6E9]">
+                        {t('cart.customerDetailsTitle')}
+                      </h4>
+
+                      <div>
+                        <label
+                          htmlFor="cart-customer-name"
+                          className="block text-[11px] font-semibold text-[#CFC3B8] mb-1"
+                        >
+                          {t('cart.customerName')} *
+                        </label>
+                        <input
+                          id="cart-customer-name"
+                          type="text"
+                          required
+                          value={customerName}
+                          onChange={e => {
+                            setCustomerName(e.target.value);
+                            if (checkoutError) setCheckoutError('');
+                          }}
+                          placeholder={t('cart.customerNamePlaceholder')}
+                          className="w-full bg-[#1B1918] border border-[#FFF6E9]/15 rounded-lg px-3.5 py-2.5 text-sm text-[#FFF6E9] placeholder-[#CFC3B8]/55 focus:border-[#FF6A13] focus:outline-none text-start"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="cart-customer-phone"
+                          className="block text-[11px] font-semibold text-[#CFC3B8] mb-1"
+                        >
+                          {t('cart.customerPhone')} *
+                        </label>
+                        <input
+                          id="cart-customer-phone"
+                          type="tel"
+                          required
+                          value={customerPhone}
+                          onChange={e => {
+                            setCustomerPhone(e.target.value);
+                            if (checkoutError) setCheckoutError('');
+                          }}
+                          placeholder={t('cart.customerPhonePlaceholder')}
+                          className="w-full bg-[#1B1918] border border-[#FFF6E9]/15 rounded-lg px-3.5 py-2.5 text-sm text-[#FFF6E9] placeholder-[#CFC3B8]/55 focus:border-[#FF6A13] focus:outline-none text-start"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="cart-delivery-address"
+                          className="block text-[11px] font-semibold text-[#CFC3B8] mb-1"
+                        >
+                          {t('cart.deliveryAddress')} *
+                        </label>
+                        <textarea
+                          id="cart-delivery-address"
+                          rows={2}
+                          required
+                          value={deliveryAddress}
+                          onChange={e => {
+                            setDeliveryAddress(e.target.value);
+                            if (checkoutError) setCheckoutError('');
+                          }}
+                          placeholder={t('cart.deliveryAddressPlaceholder')}
+                          className="w-full bg-[#1B1918] border border-[#FFF6E9]/15 rounded-lg px-3.5 py-2.5 text-sm text-[#FFF6E9] placeholder-[#CFC3B8]/55 focus:border-[#FF6A13] focus:outline-none resize-none text-start"
+                        />
+                      </div>
+
+                      {checkoutError && (
+                        <p className="text-xs font-bold text-[#FF6A13]" role="alert">
+                          {checkoutError}
+                        </p>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
 
               {/* Cart Footer */}
               {cart.length > 0 && (
-                <div className="p-6 border-t border-[#FFF6E9]/10 bg-[#1B1918]">
-                  <div className="flex items-center justify-between mb-4">
+                <div className="p-5 sm:p-6 border-t border-[#FFF6E9]/10 bg-[#1B1918]">
+                  <div className="flex items-center justify-between mb-3.5">
                     <span className="text-sm font-semibold text-[#CFC3B8]">
                       {t('cart.total')}
                     </span>
@@ -734,18 +784,18 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                   </div>
 
                   <button
-                    onClick={handleCheckout}
-                    className="w-full py-4 btn-fire font-extrabold rounded-xl flex items-center justify-center gap-2 cursor-pointer"
+                    type="submit"
+                    className="w-full py-3.5 btn-fire font-extrabold rounded-xl flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <span>{t('cart.checkout')}</span>
                     <ChevronRight className="w-4 h-4 rtl:rotate-180" />
                   </button>
-                  <p className="text-[11px] text-center text-[#CFC3B8] mt-3 leading-relaxed">
+                  <p className="text-[11px] text-center text-[#CFC3B8] mt-2.5 leading-relaxed">
                     {t('cart.checkoutNote')}
                   </p>
                 </div>
               )}
-            </div>
+            </form>
           </div>
         </div>
       )}

@@ -8,7 +8,6 @@ import { routing } from './i18n/routing';
 export default createMiddleware(routing);
 
 export const config = {
-  // Skip API routes, Next internals, and anything with a file extension
-  // (images, fonts, sitemap.xml, robots.txt) so static assets are untouched.
-  matcher: '/((?!api|_next|_vercel|.*\\..*).*)'
+  // Skip API routes, /admin dashboard, Next internals, and static files.
+  matcher: '/((?!api|admin|_next|_vercel|.*\\..*).*)'
 };

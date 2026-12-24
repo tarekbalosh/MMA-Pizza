@@ -3,15 +3,18 @@
 import React, { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/routing';
-import { menuItems, PizzaSize } from '@/lib/menuData';
+import { getVisibleItems, PizzaSize } from '@/lib/menuData';
+import { useApp } from '@/app/providers';
 import BestsellerCard from './BestsellerCard';
 
 export default function BestsellersSlider() {
   const locale = useLocale() as Locale;
   const t = useTranslations('home');
+  const { menu } = useApp();
   const [selectedSizes, setSelectedSizes] = useState<Record<string, PizzaSize>>({});
 
-  const bestsellers = menuItems.filter(item => item.featured);
+  const bestsellers = getVisibleItems(menu).filter(item => item.featured && !item.soldOut);
+  if (bestsellers.length === 0) return null;
   const marqueeItems = [...bestsellers, ...bestsellers];
 
   return (

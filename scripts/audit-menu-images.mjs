@@ -1,5 +1,5 @@
 /**
- * Verifies every menu item in lib/menuData.ts points to a valid 800x600 .webp
+ * Verifies every menu item in data/menu.json points to a valid .webp
  * image in public/images/menu/, with no broken paths or orphan old-menu images.
  * Note: the 5 Roti flavours intentionally share `/images/menu/roti.webp` as
  * extracted from the source PDF design.
@@ -14,29 +14,14 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const IMG_DIR = join(ROOT, 'public/images/menu');
 
 async function readMenuItems() {
-  const src = await readFile(join(ROOT, 'lib/menuData.ts'), 'utf8');
-  const body = src.slice(
-    src.indexOf('export const menuItems'),
-    src.indexOf('export function getItemPrice')
-  );
-  const items = [];
-  for (const block of body.split(/\n  \{\n/).slice(1)) {
-    const field = n => block.match(new RegExp(`${n}:\\s*'([^']*)'`))?.[1];
-    const q = "(?:'([^']*)'|\"([^\"]*)\")";
-    const name = block.match(
-      new RegExp(`name:\\s*\\{\\s*ar:\\s*${q},\\s*en:\\s*${q}\\s*\\}`)
-    );
-    const id = field('id');
-    if (id) {
-      items.push({
-        id,
-        name: name?.[1] ?? name?.[2],
-        englishName: name?.[3] ?? name?.[4],
-        image: field('image')
-      });
-    }
-  }
-  return items;
+  const raw = await readFile(join(ROOT, 'data/menu.json'), 'utf8');
+  const doc = JSON.parse(raw);
+  return (doc.items ?? []).map(item => ({
+    id: item.id,
+    name: item.name?.ar ?? '',
+    englishName: item.name?.en ?? '',
+    image: item.image
+  }));
 }
 
 const fail = [];

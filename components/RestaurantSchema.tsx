@@ -1,48 +1,71 @@
 import { getTranslations } from 'next-intl/server';
-import { menuItems, categories, PIZZA_SIZES, getLocalized } from '@/lib/menuData';
+import {
+  PIZZA_SIZES,
+  getLocalized,
+  getVisibleCategories,
+  getVisibleItems,
+  type MenuDocument
+} from '@/lib/menuData';
+import { readPublicMenu } from '@/lib/menuStorage';
 import { type Locale } from '@/i18n/routing';
 import { SITE_URL, absoluteUrl } from '@/lib/seo';
-import { OPENS_AT, CLOSES_AT } from '@/lib/hours';
 
-export default async function RestaurantSchema({ locale }: { locale: Locale }) {
+export default async function RestaurantSchema({
+  locale,
+  menu
+}: {
+  locale: Locale;
+  menu?: MenuDocument;
+}) {
   const t = await getTranslations({ locale, namespace: 'meta' });
   const l = locale;
+  const doc = menu ?? (await readPublicMenu());
+  const visibleCategories = getVisibleCategories(doc);
+  const visibleItems = getVisibleItems(doc);
 
-  const sections = categories
+  const catalogSections = visibleCategories
     .map(cat => {
-      const items = menuItems.filter(item => item.category === cat.id);
+      const items = visibleItems.filter(item => item.category === cat.id);
       if (!items.length) return null;
       return {
-        '@type': 'MenuSection',
+        '@type': 'OfferCatalog',
         name: getLocalized(cat.name, l),
-        hasMenuItem: items.map(item => ({
-          '@type': 'MenuItem',
-          name: getLocalized(item.name, l),
-          ...(item.ingredients
-            ? { description: getLocalized(item.ingredients, l) }
-            : {}),
-          image: `${SITE_URL}${item.image}`,
-          offers: item.sizePrices
-            ? PIZZA_SIZES.map(sz => ({
-                '@type': 'Offer',
-                name: sz,
-                price: item.sizePrices![sz].toFixed(2),
-                priceCurrency: 'MYR'
-              }))
+        itemListElement: items.map(item => ({
+          '@type': 'Offer',
+          availability: item.soldOut
+            ? 'https://schema.org/OutOfStock'
+            : 'https://schema.org/InStock',
+          itemOffered: {
+            '@type': 'Product',
+            name: getLocalized(item.name, l),
+            ...(item.ingredients
+              ? { description: getLocalized(item.ingredients, l) }
+              : {}),
+            image: `${SITE_URL}${item.image}`
+          },
+          ...(item.sizePrices
+            ? {
+                priceSpecification: PIZZA_SIZES.map(sz => ({
+                  '@type': 'UnitPriceSpecification',
+                  name: sz,
+                  price: item.sizePrices![sz].toFixed(2),
+                  priceCurrency: 'MYR'
+                }))
+              }
             : {
-                '@type': 'Offer',
                 price: item.price.toFixed(2),
                 priceCurrency: 'MYR'
-              }
+              })
         }))
       };
     })
     .filter(Boolean);
 
+  // OnlineBusiness avoids implying a physical storefront / dine-in place.
   const schema = {
     '@context': 'https://schema.org',
-    '@type': 'Restaurant',
-    '@id': `${SITE_URL}/#restaurant`,
+    '@type': 'OnlineBusiness',
+    '@id': `${SITE_URL}/#organization`,
     name: 'MMA Pizza',
     description: t('homeDescription'),
     url: absoluteUrl('/', l),
@@ -50,40 +73,17 @@ export default async function RestaurantSchema({ locale }: { locale: Locale }) {
     logo: `${SITE_URL}/images/mma-pizza-logo.webp`,
     inLanguage: l,
     telephone: '+60182991650',
-    priceRange: 'RM',
-    servesCuisine:
-      locale === 'ar'
-        ? ['بيتزا', 'شاورما', 'مأكولات عربية', 'حلال']
-        : ['Pizza', 'Shawarma', 'Arabic', 'Halal'],
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: '15_L1, Persiaran Putra Sulaiman',
-      addressLocality: 'Ampang Jaya',
-      postalCode: '68000',
-      addressRegion: 'Selangor',
-      addressCountry: 'MY'
+    contactPoint: {
+      '@type': 'ContactPoint',
+      telephone: '+60182991650',
+      contactType: 'customer service',
+      availableLanguage: ['Arabic', 'English']
     },
-    openingHoursSpecification: {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: [
-        'Monday',
-        'Tuesday',
-        'Wednesday',
-        'Thursday',
-        'Friday',
-        'Saturday',
-        'Sunday'
-      ],
-      opens: OPENS_AT,
-      closes: CLOSES_AT
-    },
-    acceptsReservations: true,
-    hasMenu: {
-      '@type': 'Menu',
-      '@id': `${absoluteUrl('/menu', l)}#menu`,
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      '@id': `${absoluteUrl('/menu', l)}#catalog`,
       name: t('menuTitle'),
-      inLanguage: l,
-      hasMenuSection: sections
+      itemListElement: catalogSections
     }
   };
 

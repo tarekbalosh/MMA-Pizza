@@ -13,3 +13,5 @@ tsconfig.tsbuildinfo
 # public/images/menu/ are what the site actually ships.
 menu-photos/
 backups/
+data/.menu.prev.json
+data/.backups/

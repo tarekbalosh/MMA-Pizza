@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'MMA Pizza',
     short_name: 'MMA Pizza',
     description:
-      'MMA Pizza in Ampang Jaya, Selangor — freshly baked Pizza, Shawarma, Nasi Arab, Sandwiches, Kunafa Cheese, and Roti.',
+      'MMA Pizza — Online orders only. Freshly baked Pizza, Shawarma, Nasi Arab, Sandwiches, Kunafa Cheese, and Roti.',
     start_url: '/',
     display: 'standalone',
     background_color: '#1B1918',

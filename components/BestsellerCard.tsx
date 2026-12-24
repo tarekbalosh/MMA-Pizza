@@ -87,6 +87,12 @@ export default function BestsellerCard({
             </p>
           )}
 
+          {item.notes && (
+            <p className="text-[11px] font-bold text-[#F2B32B] pt-0.5">
+              {getLocalized(item.notes, locale)}
+            </p>
+          )}
+
           <div className="flex justify-center items-center pt-1">
             <span className="num text-[#FF6A13] font-black text-lg font-mono">
               {formatPrice(currentPrice, locale)}

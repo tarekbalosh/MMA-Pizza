@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "menu:audit": "node scripts/audit-menu-images.mjs",
+    "admin:hash": "node scripts/hash-admin-password.mjs",
     "clean": "next clean"
   },
   "dependencies": {

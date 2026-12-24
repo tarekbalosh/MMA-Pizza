@@ -1,10 +1,12 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
+  MenuDocument,
   MenuItem,
   CartEntry,
   CartOptions,
+  defaultMenuDocument,
   entryKey,
   resolveEntry,
   calculateRotiBundle
@@ -32,6 +34,7 @@ export interface CartToast {
 }
 
 interface AppContextType {
+  menu: MenuDocument;
   cart: ResolvedCartLine[];
   addToCart: (options: CartOptions, quantity?: number) => void;
   updateQuantity: (key: string, amount: number) => void;
@@ -67,7 +70,14 @@ function readCart(): CartEntry[] {
   }
 }
 
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({
+  children,
+  initialMenu
+}: {
+  children: React.ReactNode;
+  initialMenu?: MenuDocument;
+}) {
+  const menu = initialMenu ?? defaultMenuDocument;
   const [cart, setCart] = useState<CartEntry[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [cartToast, setCartToast] = useState<CartToast | null>(null);
@@ -89,8 +99,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // Hydrate cart and immediately drop any deleted, hidden, or sold-out items
   useEffect(() => {
-    // Purge legacy cart keys from the discontinued menu
     for (const oldKey of OLD_KEYS) {
       try {
         localStorage.removeItem(oldKey);
@@ -99,44 +109,56 @@ export function Providers({ children }: { children: React.ReactNode }) {
       }
     }
     const stored = readCart();
-    if (stored.length) setCart(stored);
+    const validOnly = stored.filter(entry => resolveEntry(entry, menu) !== null);
+    if (validOnly.length !== stored.length) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(validOnly));
+      } catch {
+        // ignore storage errors
+      }
+    }
+    if (validOnly.length) setCart(validOnly);
     hydrated.current = true;
-  }, []);
+  }, [menu]);
 
   useEffect(() => {
     if (!hydrated.current) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+      const validOnly = cart.filter(entry => resolveEntry(entry, menu) !== null);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(validOnly));
     } catch (e) {
       console.error('Error saving cart', e);
     }
-  }, [cart]);
+  }, [cart, menu]);
 
-  const addToCart = useCallback((options: CartOptions, quantity = 1) => {
-    const qtyToAdd = Math.max(1, Math.floor(quantity));
-    const key = entryKey(options);
-    setCart(prev => {
-      const existing = prev.find(entry => entryKey(entry) === key);
-      if (existing) {
-        return prev.map(entry =>
-          entryKey(entry) === key
-            ? { ...entry, quantity: entry.quantity + qtyToAdd }
-            : entry
-        );
-      }
-      return [...prev, { ...options, quantity: qtyToAdd }];
-    });
+  const addToCart = useCallback(
+    (options: CartOptions, quantity = 1) => {
+      const resolved = resolveEntry(options, menu);
+      if (!resolved) return; // Refuses deleted, hidden, or sold-out items
 
-    const resolved = resolveEntry(options);
-    if (resolved) {
+      const qtyToAdd = Math.max(1, Math.floor(quantity));
+      const key = entryKey(options);
+      setCart(prev => {
+        const existing = prev.find(entry => entryKey(entry) === key);
+        if (existing) {
+          return prev.map(entry =>
+            entryKey(entry) === key
+              ? { ...entry, quantity: entry.quantity + qtyToAdd }
+              : entry
+          );
+        }
+        return [...prev, { ...options, quantity: qtyToAdd }];
+      });
+
       if (toastTimer.current) clearTimeout(toastTimer.current);
       setCartToast({ id: Date.now(), menuItem: resolved, quantity: qtyToAdd });
       toastTimer.current = setTimeout(() => {
         setCartToast(null);
         toastTimer.current = null;
       }, 2800);
-    }
-  }, []);
+    },
+    [menu]
+  );
 
   const updateQuantity = useCallback((key: string, amount: number) => {
     setCart(prev =>
@@ -152,11 +174,16 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   const clearCart = useCallback(() => setCart([]), []);
 
-  const lines: ResolvedCartLine[] = cart.flatMap(entry => {
-    const menuItem = resolveEntry(entry);
-    if (!menuItem) return [];
-    return [{ ...entry, key: entryKey(entry), menuItem }];
-  });
+  // Resolve cart lines using CURRENT menu prices & drop unavailable items
+  const lines: ResolvedCartLine[] = useMemo(
+    () =>
+      cart.flatMap(entry => {
+        const menuItem = resolveEntry(entry, menu);
+        if (!menuItem) return [];
+        return [{ ...entry, key: entryKey(entry), menuItem }];
+      }),
+    [cart, menu]
+  );
 
   const nonRotiTotal = lines
     .filter(l => !l.menuItem.isRoti)
@@ -166,7 +193,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     .filter(l => l.menuItem.isRoti)
     .reduce((sum, l) => sum + l.quantity, 0);
 
-  const rotiCalc = calculateRotiBundle(totalRotiQty);
+  const rotiCalc = calculateRotiBundle(totalRotiQty, menu.settings);
   const rotiSummary: RotiBundleSummary = {
     totalRotiQty,
     ...rotiCalc
@@ -178,6 +205,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <AppContext.Provider
       value={{
+        menu,
         cart: lines,
         addToCart,
         updateQuantity,

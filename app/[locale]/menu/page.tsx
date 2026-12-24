@@ -15,17 +15,13 @@ import {
 import SharedLayout from '@/components/SharedLayout';
 import PageHero from '@/components/PageHero';
 import {
-  menuItems,
-  categories,
   PIZZA_SIZES,
-  PIZZA_TIER_PRICES,
-  ROTI_SINGLE_PRICE,
-  ROTI_BUNDLE_PRICE,
-  ROTI_BUNDLE_SIZE,
+  STAR_TIERS,
   MenuItem,
   CategoryId,
   PizzaSize,
-  StarTier,
+  getVisibleCategories,
+  getVisibleItems,
   getLocalized,
   displayNames,
   getItemPrice,
@@ -36,14 +32,18 @@ import { formatPrice } from '@/lib/format';
 import type { Locale } from '@/i18n/routing';
 import { useApp } from '@/app/providers';
 
-const STAR_TIERS: StarTier[] = [3, 4, 5];
-
 export default function MenuPage() {
-  const { addToCart, cart, totalCartCount, totalCartPrice, setCartOpen, rotiSummary } = useApp();
+  const { menu, addToCart, cart, totalCartCount, totalCartPrice, setCartOpen, rotiSummary } = useApp();
   const locale = useLocale() as Locale;
   const t = useTranslations('menu');
 
-  const [activeCategory, setActiveCategory] = useState<CategoryId>('pizza');
+  const activeMenuCategories = useMemo(() => getVisibleCategories(menu), [menu]);
+  const activeMenuItems = useMemo(() => getVisibleItems(menu), [menu]);
+  const { settings } = menu;
+
+  const [activeCategory, setActiveCategory] = useState<CategoryId>(
+    activeMenuCategories[0]?.id ?? 'pizza'
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSizes, setSelectedSizes] = useState<Record<string, PizzaSize>>({});
   const [selectedCheese, setSelectedCheese] = useState<Record<string, boolean>>({});
@@ -64,11 +64,11 @@ export default function MenuPage() {
     };
   }, []);
 
-  // Filter items by search query across English & Arabic names and ingredients
+  // Filter items by search query across English & Arabic names, ingredients, and notes
   const normalizedQuery = searchQuery.toLowerCase().trim();
   const filteredItems = useMemo(() => {
-    if (!normalizedQuery) return menuItems;
-    return menuItems.filter(item => {
+    if (!normalizedQuery) return activeMenuItems;
+    return activeMenuItems.filter(item => {
       const inName =
         item.name.en.toLowerCase().includes(normalizedQuery) ||
         item.name.ar.toLowerCase().includes(normalizedQuery);
@@ -76,17 +76,21 @@ export default function MenuPage() {
         item.ingredients &&
         (item.ingredients.en.toLowerCase().includes(normalizedQuery) ||
           item.ingredients.ar.toLowerCase().includes(normalizedQuery));
-      return Boolean(inName || inIngredients);
+      const inNotes =
+        item.notes &&
+        (item.notes.en.toLowerCase().includes(normalizedQuery) ||
+          item.notes.ar.toLowerCase().includes(normalizedQuery));
+      return Boolean(inName || inIngredients || inNotes);
     });
-  }, [normalizedQuery]);
+  }, [activeMenuItems, normalizedQuery]);
 
   // Visible categories
   const visibleCategories = useMemo(
     () =>
-      categories.filter(cat =>
+      activeMenuCategories.filter(cat =>
         filteredItems.some(item => item.category === cat.id)
       ),
-    [filteredItems]
+    [activeMenuCategories, filteredItems]
   );
 
   // Scroll-spy to highlight the active category in the sticky bar
@@ -136,11 +140,17 @@ export default function MenuPage() {
     const currentKey = entryKey(cartOpts);
     const inCartCount = cart.find(line => line.key === currentKey)?.quantity ?? 0;
 
+    const isSoldOut = Boolean(item.soldOut);
+
     return (
       <article
         key={item.id}
         data-item-id={item.id}
-        className="group bg-[#272220] rounded-2xl border border-[#FFF6E9]/10 hover:border-[#FF6A13]/45 shadow-[0_10px_30px_rgba(0,0,0,0.45)] hover:shadow-[0_16px_40px_rgba(215,38,30,0.16)] transition-all duration-300 flex flex-col overflow-hidden text-start h-full"
+        className={`group bg-[#272220] rounded-2xl border border-[#FFF6E9]/10 shadow-[0_10px_30px_rgba(0,0,0,0.45)] transition-all duration-300 flex flex-col overflow-hidden text-start h-full ${
+          isSoldOut
+            ? 'opacity-75'
+            : 'hover:border-[#FF6A13]/45 hover:shadow-[0_16px_40px_rgba(215,38,30,0.16)]'
+        }`}
       >
         {/* Photo Header */}
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#1B1918]">
@@ -149,9 +159,19 @@ export default function MenuPage() {
             alt={names.primary}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+            className={`object-cover transition-transform duration-500 ease-out ${
+              isSoldOut ? 'grayscale-[55%]' : 'group-hover:scale-105'
+            }`}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#1B1918]/70 via-transparent to-[#1B1918]/20 pointer-events-none" />
+
+          {isSoldOut && (
+            <div className="absolute inset-0 z-20 bg-[#1B1918]/55 flex items-center justify-center">
+              <span className="px-4 py-1.5 rounded-xl bg-[#D7261E] text-[#FFF6E9] font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-lg border border-[#FFF6E9]/25">
+                {locale === 'ar' ? 'نفد حالياً' : 'Sold Out'}
+              </span>
+            </div>
+          )}
 
           {/* Star Tier Badge on Pizzas (Gold reserved for star tiers) */}
           {item.stars && (
@@ -174,7 +194,8 @@ export default function MenuPage() {
           {item.isRoti && (
             <div className="absolute top-3 start-3 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1B1918]/90 text-[#F2B32B] text-[11px] font-extrabold tracking-wide shadow-md border border-[#F2B32B]/35">
               <span className="num">
-                1 pc {formatPrice(ROTI_SINGLE_PRICE)} · 6 pcs {formatPrice(ROTI_BUNDLE_PRICE)}
+                1 pc {formatPrice(settings.rotiSinglePrice)} · {settings.rotiBundleSize} pcs{' '}
+                {formatPrice(settings.rotiBundlePrice)}
               </span>
             </div>
           )}
@@ -220,6 +241,13 @@ export default function MenuPage() {
             {item.ingredients && (
               <p className="text-xs sm:text-[13px] text-[#CFC3B8] leading-relaxed pt-0.5">
                 {getLocalized(item.ingredients, locale)}
+              </p>
+            )}
+
+            {/* Notes (e.g. "serves 5") */}
+            {item.notes && (
+              <p className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#F2B32B]/15 border border-[#F2B32B]/30 text-[11px] font-bold text-[#F2B32B]">
+                {getLocalized(item.notes, locale)}
               </p>
             )}
           </div>
@@ -296,7 +324,15 @@ export default function MenuPage() {
             )}
 
             {/* Action Buttons */}
-            {item.isRoti ? (
+            {isSoldOut ? (
+              <button
+                type="button"
+                disabled
+                className="w-full min-h-[44px] py-2.5 px-4 bg-[#1B1918] text-[#CFC3B8]/60 border border-[#FFF6E9]/10 font-extrabold text-xs sm:text-sm rounded-xl cursor-not-allowed"
+              >
+                {locale === 'ar' ? 'غير متوفر حالياً' : 'Currently Sold Out'}
+              </button>
+            ) : item.isRoti ? (
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -304,15 +340,23 @@ export default function MenuPage() {
                   className="min-h-[44px] px-3 py-2.5 btn-fire font-extrabold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5 shrink-0" />
-                  <span className="num">{t('addOneRoti')}</span>
+                  <span className="num">
+                    {locale === 'ar'
+                      ? `1 قطعة (${formatPrice(settings.rotiSinglePrice)})`
+                      : `1 pc (${formatPrice(settings.rotiSinglePrice)})`}
+                  </span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => addToCart(cartOpts, ROTI_BUNDLE_SIZE)}
+                  onClick={() => addToCart(cartOpts, settings.rotiBundleSize)}
                   className="min-h-[44px] px-3 py-2.5 bg-[#1B1918] hover:bg-[#332C29] text-[#FFF6E9] border border-[#F2B32B]/45 font-extrabold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5 text-[#F2B32B] shrink-0" />
-                  <span className="num">{t('addSixRoti')}</span>
+                  <span className="num">
+                    {locale === 'ar'
+                      ? `${settings.rotiBundleSize} قطع (${formatPrice(settings.rotiBundlePrice)})`
+                      : `${settings.rotiBundleSize} pcs (${formatPrice(settings.rotiBundlePrice)})`}
+                  </span>
                 </button>
               </div>
             ) : (
@@ -357,7 +401,7 @@ export default function MenuPage() {
             aria-label={t('filterLabel')}
             className="flex items-center gap-2 overflow-x-auto scrollbar-hide"
           >
-            {categories.map(cat => {
+            {activeMenuCategories.map(cat => {
               const isActive = activeCategory === cat.id;
               const hasMatches = visibleCategories.some(v => v.id === cat.id);
               return (
@@ -471,7 +515,7 @@ export default function MenuPage() {
                       {STAR_TIERS.map(tier => {
                         const tierItems = sectionItems.filter(i => i.stars === tier);
                         if (!tierItems.length) return null;
-                        const prices = PIZZA_TIER_PRICES[tier];
+                        const prices = settings.pizzaTierPrices[String(tier) as '3' | '4' | '5'];
 
                         return (
                           <div key={tier} className="space-y-5">
@@ -512,6 +556,11 @@ export default function MenuPage() {
                           </div>
                         );
                       })}
+                      {sectionItems.some(i => !i.stars) && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                          {sectionItems.filter(i => !i.stars).map(renderItemCard)}
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">

@@ -2,14 +2,14 @@
 
 import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import {
   Phone,
-  MapPin,
-  Clock,
   MessageCircle,
   Check,
   Mail,
-  Navigation,
+  Flame,
+  Utensils,
   ArrowRight
 } from 'lucide-react';
 import SharedLayout from '@/components/SharedLayout';
@@ -51,7 +51,7 @@ export default function ContactPage() {
         titleAccent={t('titleAccent')}
         lead={t('lead')}
         icon={Mail}
-        image="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=1600&q=50"
+        image="/images/menu/pizza-super-supreme-beef.webp"
         imageAlt={t('heroImageAlt')}
       />
 
@@ -145,9 +145,9 @@ export default function ContactPage() {
             )}
           </div>
 
-          {/* Informative Side Cards Column */}
+          {/* Side Cards Column */}
           <div className="space-y-6">
-            {/* Direct Info Card */}
+            {/* Direct Contact Card */}
             <div className="bg-[#272220] rounded-2xl p-6 border border-[#FFF6E9]/10 text-start space-y-5 shadow-xl">
               <h3 className="font-display text-xl font-bold uppercase tracking-wide text-[#FFF6E9]">
                 {t('infoTitle')}
@@ -155,7 +155,7 @@ export default function ContactPage() {
 
               <div className="space-y-4">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-9 h-9 bg-[#1B1918] border border-[#FFF6E9]/12 rounded-lg flex items-center justify-center text-[#FF6A13] shrink-0">
+                  <div className="w-10 h-10 bg-[#1B1918] border border-[#FFF6E9]/12 rounded-xl flex items-center justify-center text-[#FF6A13] shrink-0">
                     <Phone className="w-4 h-4" />
                   </div>
                   <div className="text-start">
@@ -170,69 +170,36 @@ export default function ContactPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3.5">
-                  <div className="w-9 h-9 bg-[#1B1918] border border-[#FFF6E9]/12 rounded-lg flex items-center justify-center text-[#FF6A13] shrink-0">
-                    <Clock className="w-4 h-4" />
-                  </div>
-                  <div className="text-start">
-                    <span className="text-[11px] text-[#CFC3B8] block">{t('hoursLabel')}</span>
-                    <p className="text-sm font-bold text-[#FFF6E9]">{tc('hours')}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3.5">
-                  <div className="w-9 h-9 bg-[#1B1918] border border-[#FFF6E9]/12 rounded-lg flex items-center justify-center text-[#FF6A13] shrink-0">
-                    <MapPin className="w-4 h-4" />
-                  </div>
-                  <div className="text-start">
-                    <span className="text-[11px] text-[#CFC3B8] block">{t('addressLabel')}</span>
-                    <a
-                      href="https://www.google.com/maps/search/?api=1&query=15_L1%2C+Persiaran+Putra+Sulaiman%2C+68000+Ampang+Jaya%2C+Selangor"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-xs text-[#FFF6E9] leading-relaxed hover:text-[#FF6A13] underline inline-block py-1"
-                    >
-                      {t('addressValue')}
-                    </a>
-                  </div>
-                </div>
+                <a
+                  href="https://wa.me/60182991650"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-3 px-4 rounded-xl bg-[#1B1918] hover:bg-[#332C29] border border-[#FFF6E9]/12 hover:border-[#FF6A13]/45 text-[#FFF6E9] font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4 text-[#25D366]" />
+                  <span>{tc('whatsappFloat')}</span>
+                </a>
               </div>
             </div>
 
-            {/* Google Map Card */}
-            <a
-              href="https://www.google.com/maps/search/?api=1&query=15_L1%2C+Persiaran+Putra+Sulaiman%2C+68000+Ampang+Jaya%2C+Selangor"
-              target="_blank"
-              rel="noreferrer"
-              className="bg-[#272220] rounded-2xl border border-[#FFF6E9]/10 hover:border-[#FF6A13]/50 overflow-hidden relative flex flex-col justify-end min-h-[220px] p-6 text-start shadow-xl transition-all duration-300 text-[#FFF6E9] group"
-            >
-              <div className="absolute inset-0 z-0">
-                <iframe
-                  src="https://maps.google.com/maps?q=15_L1%2C%20Persiaran%20Putra%20Sulaiman%2C%2068000%20Ampang%20Jaya%2C%20Selangor&t=m&z=15&output=embed&iwloc=near"
-                  className="absolute inset-0 w-full h-full object-cover grayscale opacity-30 pointer-events-none"
-                  style={{ border: 0 }}
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  title={t('mapAlt')}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#1B1918] via-[#272220]/80 to-transparent z-10" />
+            {/* Online Orders Only Notice & Order Now Card */}
+            <div className="bg-[#272220] rounded-2xl p-6 border border-[#FF6A13]/35 text-start space-y-4 shadow-xl">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1B1918] border border-[#FF6A13]/40 text-xs font-extrabold text-[#FF6A13]">
+                <Flame className="w-3.5 h-3.5" />
+                <span>{t('onlineOnlyTitle')}</span>
               </div>
-
-              <div className="relative z-20 space-y-2">
-                <div className="w-9 h-9 bg-[#D7261E]/25 border border-[#FF6A13]/50 rounded-lg flex items-center justify-center mb-1 text-[#FF6A13]">
-                  <Navigation className="w-4 h-4" />
-                </div>
-                <h4 className="font-display font-bold text-base uppercase tracking-wide text-[#FFF6E9]">
-                  {t('navTitle')}
-                </h4>
-                <p className="text-xs text-[#CFC3B8] leading-relaxed">{t('navBody')}</p>
-                <div className="inline-flex items-center gap-1.5 text-xs text-[#FF6A13] font-bold mt-2">
-                  <span>{t('navCta')}</span>
-                  <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
-                </div>
-              </div>
-            </a>
+              <p className="text-xs sm:text-sm text-[#CFC3B8] leading-relaxed">
+                {t('onlineOnlyBody')}
+              </p>
+              <Link
+                href="/menu"
+                className="btn-fire w-full py-3 px-4 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2"
+              >
+                <Utensils className="w-4 h-4" />
+                <span>{t('orderNowCta')}</span>
+                <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+              </Link>
+            </div>
           </div>
         </div>
       </div>

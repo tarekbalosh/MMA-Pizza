@@ -5,12 +5,15 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import {
-  MapPin,
   Utensils,
   Award,
   ArrowRight,
   Flame,
-  ShieldCheck
+  ShieldCheck,
+  ShoppingBag,
+  MessageCircle,
+  CheckCircle2,
+  ListChecks
 } from 'lucide-react';
 import SharedLayout from '@/components/SharedLayout';
 import ImageHover from '@/components/ImageHover';
@@ -29,7 +32,13 @@ const HERO_EMBERS = [
 
 export default function Home() {
   const t = useTranslations('home');
-  const tc = useTranslations('common');
+
+  const howToSteps = [
+    { num: '01', icon: ListChecks, title: t('step1Title'), desc: t('step1Desc') },
+    { num: '02', icon: ShoppingBag, title: t('step2Title'), desc: t('step2Desc') },
+    { num: '03', icon: MessageCircle, title: t('step3Title'), desc: t('step3Desc') },
+    { num: '04', icon: CheckCircle2, title: t('step4Title'), desc: t('step4Desc') }
+  ];
 
   return (
     <SharedLayout>
@@ -38,7 +47,7 @@ export default function Home() {
         id="hero"
         className="relative w-full min-h-[100svh] flex flex-col items-center justify-center overflow-hidden bg-[#1B1918] pt-24 pb-16"
       >
-        {/* Background Food Photo — held deep behind dark smoky gradient */}
+        {/* Background Food Photo */}
         <Image
           src="/images/shawarma-hero.jpg"
           alt={t('heroImageAlt')}
@@ -50,7 +59,7 @@ export default function Home() {
           referrerPolicy="no-referrer"
         />
 
-        {/* Dark smoky overlays */}
+        {/* Warm charcoal smoky overlays */}
         <div
           className="absolute inset-0 z-0 pointer-events-none"
           style={{
@@ -101,12 +110,12 @@ export default function Home() {
 
         {/* Hero Content */}
         <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center flex flex-col items-center">
-          {/* Badge */}
+          {/* Online-Orders-Only Notice Badge */}
           <div
-            className="hero-fade-up inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold tracking-[0.1em] uppercase mb-6 bg-[#272220]/90 border border-[#FF6A13]/35 text-[#FFF6E9]"
+            className="hero-fade-up inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold tracking-[0.06em] uppercase mb-6 bg-[#272220]/95 border border-[#FF6A13]/50 text-[#FFF6E9] shadow-[0_6px_24px_rgba(215,38,30,0.25)]"
             style={{ animationDelay: '0ms' }}
           >
-            <Flame className="w-3.5 h-3.5 text-[#FF6A13]" />
+            <Flame className="w-4 h-4 text-[#FF6A13]" />
             <span>{t('heroBadge')}</span>
           </div>
 
@@ -148,9 +157,9 @@ export default function Home() {
             <span className="block h-[2px] w-16 sm:w-24 bg-gradient-to-l from-transparent to-[#FF6A13]" />
           </div>
 
-          {/* Location Subtitle */}
+          {/* Subtitle */}
           <p
-            className="hero-fade-up text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#CFC3B8]"
+            className="hero-fade-up text-xs sm:text-sm font-bold uppercase tracking-[0.14em] text-[#CFC3B8]"
             style={{ animationDelay: '260ms' }}
           >
             {t('heroLatin')}
@@ -166,17 +175,18 @@ export default function Home() {
             })}
           </p>
 
-          {/* Primary CTA */}
+          {/* Prominent Order Now CTA */}
           <div
             className="hero-fade-up flex justify-center items-center mb-10"
             style={{ animationDelay: '380ms' }}
           >
             <Link
               href="/menu"
-              className="btn-fire inline-flex items-center justify-center gap-2.5 px-10 py-4 rounded-xl font-extrabold text-base cursor-pointer hover:-translate-y-0.5"
+              className="btn-fire inline-flex items-center justify-center gap-2.5 px-11 py-4 rounded-xl font-extrabold text-base sm:text-lg cursor-pointer hover:-translate-y-0.5"
             >
-              <Utensils className="w-4 h-4" />
+              <Utensils className="w-5 h-5" />
               <span>{t('heroCtaMenu')}</span>
+              <ArrowRight className="w-4 h-4 rtl:rotate-180" />
             </Link>
           </div>
 
@@ -215,6 +225,59 @@ export default function Home() {
         id="philosophy-section"
         className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 space-y-16 sm:space-y-20 lg:space-y-24 relative z-10 text-[#FFF6E9]"
       >
+        {/* HOW TO ORDER SECTION */}
+        <section id="how-to-order" className="space-y-8 text-start">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-1.5">
+              <span className="text-xs font-bold text-[#FF6A13] tracking-widest uppercase block">
+                {t('howToOrderBadge')}
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold uppercase tracking-wide text-[#FFF6E9]">
+                {t('howToOrderTitle')}
+              </h2>
+              <p className="text-sm sm:text-base text-[#CFC3B8]">
+                {t('howToOrderLead')}
+              </p>
+            </div>
+            <Link
+              href="/menu"
+              className="btn-fire self-start sm:self-auto inline-flex items-center gap-2 px-6 py-3 rounded-xl font-extrabold text-sm shrink-0"
+            >
+              <Utensils className="w-4 h-4" />
+              <span>{t('heroCtaMenu')}</span>
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {howToSteps.map((step, i) => {
+              const Icon = step.icon;
+              return (
+                <div
+                  key={i}
+                  className="bg-[#272220] rounded-2xl p-6 border border-[#FFF6E9]/10 hover:border-[#FF6A13]/40 transition-colors flex flex-col gap-4 relative"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="w-11 h-11 rounded-xl bg-[#D7261E]/15 border border-[#FF6A13]/30 text-[#FF6A13] flex items-center justify-center">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <span className="num font-display text-2xl font-bold text-[#FFF6E9]/20">
+                      {step.num}
+                    </span>
+                  </div>
+                  <div className="space-y-1.5">
+                    <h3 className="font-display text-xl font-bold uppercase tracking-wide text-[#FFF6E9]">
+                      {step.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#CFC3B8] leading-relaxed">
+                      {step.desc}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
         {/* STORY & VALUES SECTION */}
         <section className="relative overflow-hidden bg-[#272220] rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-10 lg:p-14 border border-[#FFF6E9]/10 shadow-[0_20px_60px_rgba(0,0,0,0.6)] hover:border-[#FF6A13]/30 transition-all duration-500 group/section">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
@@ -303,14 +366,14 @@ export default function Home() {
           </div>
         </section>
 
-        {/* BESTSELLERS SHOWCASE & FULL MENU CTA */}
+        {/* BESTSELLERS SHOWCASE & ORDER NOW CTA */}
         <div className="relative">
           <BestsellersSlider />
 
           <div className="text-center -mt-2 relative z-30 flex justify-center">
             <Link
               href="/menu"
-              className="btn-fire inline-flex items-center gap-3 px-8 py-4 rounded-xl font-extrabold text-sm sm:text-base group hover:-translate-y-0.5"
+              className="btn-fire inline-flex items-center gap-3 px-9 py-4 rounded-xl font-extrabold text-sm sm:text-base group hover:-translate-y-0.5"
             >
               <span>{t('viewFullMenu')}</span>
               <ArrowRight className="w-4 h-4 rtl:rotate-180 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform" />
@@ -318,52 +381,9 @@ export default function Home() {
           </div>
         </div>
 
-        {/* REVIEWS & LOCATION */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch text-start">
-          <div className="lg:col-span-7 xl:col-span-8 flex flex-col">
-            <ReviewSlider />
-          </div>
-
-          <a
-            href="https://www.google.com/maps/search/?api=1&query=15_L1%2C+Persiaran+Putra+Sulaiman%2C+68000+Ampang+Jaya%2C+Selangor"
-            target="_blank"
-            rel="noreferrer"
-            className="lg:col-span-5 xl:col-span-4 bg-[#272220] rounded-[2rem] border border-[#FFF6E9]/10 hover:border-[#FF6A13]/45 overflow-hidden relative flex flex-col justify-end p-8 sm:p-10 text-start shadow-[0_20px_50px_rgba(0,0,0,0.55)] hover:-translate-y-1 transition-all duration-300 text-[#FFF6E9] group h-full min-h-[360px]"
-          >
-            <div className="absolute inset-0 z-0">
-              <Image
-                src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=800&q=80"
-                alt={t('mapImageAlt')}
-                fill
-                className="object-cover object-center opacity-30 brightness-50 group-hover:scale-105 transition-transform duration-700 ease-out"
-                referrerPolicy="no-referrer"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1B1918] via-[#272220]/85 to-transparent z-10" />
-            </div>
-
-            <div className="relative z-20 flex flex-col h-full justify-between">
-              <div className="flex justify-between items-start">
-                <div className="w-14 h-14 bg-[#1B1918]/80 backdrop-blur-md rounded-2xl flex items-center justify-center border border-[#FF6A13]/30 text-[#FF6A13] shadow-lg">
-                  <MapPin className="w-7 h-7" />
-                </div>
-                <div className="w-10 h-10 btn-fire rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <ArrowRight className="w-4 h-4 text-[#FFF6E9] ltr:-rotate-45 rtl:rotate-[135deg]" />
-                </div>
-              </div>
-              <div className="space-y-3 mt-auto pt-14">
-                <h4 className="font-display font-bold text-2xl sm:text-3xl uppercase tracking-wide text-[#FFF6E9]">
-                  {t('locationTitle')}
-                </h4>
-                <p className="text-sm sm:text-base text-[#CFC3B8] leading-relaxed">
-                  {t('locationBody')}
-                </p>
-                <div className="inline-flex items-center gap-2 text-sm text-[#FF6A13] font-bold mt-2 uppercase tracking-wider group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform">
-                  <span>{tc('mapsLabel')}</span>
-                  <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-                </div>
-              </div>
-            </div>
-          </a>
+        {/* CUSTOMER REVIEWS */}
+        <section className="max-w-4xl mx-auto">
+          <ReviewSlider />
         </section>
       </div>
     </SharedLayout>

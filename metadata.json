@@ -1,6 +1,6 @@
 {
   "name": "MMA Pizza",
-  "description": "الموقع الرسمي لمطعم MMA Pizza في أمبانج جايا، سيلانجور، ماليزيا — بيتزا مخبوزة طازجاً، شاورما، أرز عربي، ساندويتشات، كنافة بالجبن، وروتي.",
+  "description": "الموقع الرسمي لـ MMA Pizza — نستقبل الطلبات أونلاين فقط. بيتزا مخبوزة طازجاً، شاورما، أرز عربي، ساندويتشات، كنافة بالجبن، وروتي.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
