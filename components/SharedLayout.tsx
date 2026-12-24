@@ -356,73 +356,73 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                 {t('footer.tagline')}
               </p>
 
-              {/* Social Media & GrabFood Links (URLs preserved per instruction) */}
+              {/* Social Media & GrabFood Icons (links will be added later) */}
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                <a
-                  href="https://www.facebook.com/BerkatMadinahRestaurant/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-xl bg-[#1B1918] hover:bg-[#D7261E] text-[#CFC3B8] hover:text-[#FFF6E9] flex items-center justify-center border border-[#FFF6E9]/12 hover:border-[#FF6A13] transition-all duration-200 hover:-translate-y-0.5"
+                <button
+                  type="button"
+                  onClick={e => e.preventDefault()}
+                  aria-disabled="true"
+                  className="w-10 h-10 rounded-xl bg-[#1B1918] text-[#CFC3B8] flex items-center justify-center border border-[#FFF6E9]/12 cursor-default"
                   title="Facebook"
                   aria-label="Facebook"
                 >
                   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c4.56-.93 8-4.96 8-9.75z" />
                   </svg>
-                </a>
-                <a
-                  href="https://www.instagram.com/berkatmadinarestaurant/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-xl bg-[#1B1918] hover:bg-[#D7261E] text-[#CFC3B8] hover:text-[#FFF6E9] flex items-center justify-center border border-[#FFF6E9]/12 hover:border-[#FF6A13] transition-all duration-200 hover:-translate-y-0.5"
+                </button>
+                <button
+                  type="button"
+                  onClick={e => e.preventDefault()}
+                  aria-disabled="true"
+                  className="w-10 h-10 rounded-xl bg-[#1B1918] text-[#CFC3B8] flex items-center justify-center border border-[#FFF6E9]/12 cursor-default"
                   title="Instagram"
                   aria-label="Instagram"
                 >
                   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z" />
                   </svg>
-                </a>
-                <a
-                  href="https://www.youtube.com/@Berkat_Madinah_Restaurant/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-xl bg-[#1B1918] hover:bg-[#D7261E] text-[#CFC3B8] hover:text-[#FFF6E9] flex items-center justify-center border border-[#FFF6E9]/12 hover:border-[#FF6A13] transition-all duration-200 hover:-translate-y-0.5"
+                </button>
+                <button
+                  type="button"
+                  onClick={e => e.preventDefault()}
+                  aria-disabled="true"
+                  className="w-10 h-10 rounded-xl bg-[#1B1918] text-[#CFC3B8] flex items-center justify-center border border-[#FFF6E9]/12 cursor-default"
                   title="YouTube"
                   aria-label="YouTube"
                 >
                   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.11C19.518 3.545 12 3.545 12 3.545s-7.518 0-9.388.508a3.003 3.003 0 0 0-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 0 0 2.11 2.11c1.87.508 9.388.508 9.388.508s7.518 0 9.388-.508a3.003 3.003 0 0 0 2.11-2.11C24 15.967 24 12 24 12s0-3.967-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
                   </svg>
-                </a>
-                <a
-                  href="https://www.snapchat.com/add/berkamadinarest"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-xl bg-[#1B1918] hover:bg-[#D7261E] text-[#CFC3B8] hover:text-[#FFF6E9] flex items-center justify-center border border-[#FFF6E9]/12 hover:border-[#FF6A13] transition-all duration-200 hover:-translate-y-0.5"
+                </button>
+                <button
+                  type="button"
+                  onClick={e => e.preventDefault()}
+                  aria-disabled="true"
+                  className="w-10 h-10 rounded-xl bg-[#1B1918] text-[#CFC3B8] flex items-center justify-center border border-[#FFF6E9]/12 cursor-default"
                   title="Snapchat"
                   aria-label="Snapchat"
                 >
                   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12.206.793c.99 0 4.347.276 5.93 3.821.529 1.193.403 3.219.299 4.847l-.003.06c-.012.18-.022.345-.03.51.075.045.203.09.401.09.3-.016.659-.12 1.033-.301.165-.088.344-.104.464-.104.182 0 .359.029.509.09.45.149.734.479.734.838.015.449-.39.839-1.213 1.168-.089.029-.209.075-.344.119-.45.135-1.139.36-1.333.81-.09.224-.061.524.12.868l.015.015c.06.136 1.526 3.475 4.791 4.014.255.044.435.27.42.509 0 .075-.015.149-.045.225-.24.569-1.273.988-3.146 1.271-.059.091-.12.375-.164.57-.029.179-.074.36-.134.553-.076.271-.27.405-.555.405h-.03c-.135 0-.313-.031-.538-.074-.36-.075-.765-.135-1.273-.135-.3 0-.599.015-.913.074-.6.104-1.123.464-1.723.884-.853.599-1.826 1.288-3.294 1.288-.06 0-.119-.015-.18-.015h-.149c-1.468 0-2.427-.675-3.279-1.288-.599-.42-1.107-.779-1.707-.884-.314-.045-.629-.074-.928-.074-.54 0-.958.089-1.272.149-.211.043-.391.074-.54.074-.374 0-.523-.224-.583-.42-.061-.192-.09-.389-.135-.567-.046-.181-.105-.494-.166-.57-1.918-.222-2.95-.642-3.189-1.226-.031-.063-.052-.15-.055-.225-.015-.243.165-.465.42-.509 3.264-.54 4.73-3.879 4.791-4.02l.016-.029c.18-.345.224-.645.119-.869-.195-.434-.884-.658-1.332-.809-.121-.029-.24-.074-.346-.119-1.107-.435-1.257-.93-1.197-1.273.09-.479.674-.793 1.168-.793.146 0 .27.029.383.074.42.194.789.3 1.104.3.234 0 .384-.06.465-.105l-.046-.569c-.098-1.626-.225-3.651.307-4.837C7.392 1.077 10.739.807 11.727.807l.419-.015h.06z" />
                   </svg>
-                </a>
-                <a
-                  href="https://www.tiktok.com/@berkatmadinahrestaurant"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-xl bg-[#1B1918] hover:bg-[#D7261E] text-[#CFC3B8] hover:text-[#FFF6E9] flex items-center justify-center border border-[#FFF6E9]/12 hover:border-[#FF6A13] transition-all duration-200 hover:-translate-y-0.5"
+                </button>
+                <button
+                  type="button"
+                  onClick={e => e.preventDefault()}
+                  aria-disabled="true"
+                  className="w-10 h-10 rounded-xl bg-[#1B1918] text-[#CFC3B8] flex items-center justify-center border border-[#FFF6E9]/12 cursor-default"
                   title="TikTok"
                   aria-label="TikTok"
                 >
                   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" />
                   </svg>
-                </a>
-                <a
-                  href="https://food.grab.com/my/en/restaurant/berkat-madinah-restaurant-ampang-jaya-delivery/1-C4EBVX3UMFD1RN?"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3.5 h-10 rounded-xl bg-[#1B1918] hover:bg-[#00B14F] text-[#CFC3B8] hover:text-white flex items-center gap-1.5 border border-[#FFF6E9]/12 hover:border-[#00B14F] transition-all duration-200 hover:-translate-y-0.5 font-sans font-bold text-xs"
+                </button>
+                <button
+                  type="button"
+                  onClick={e => e.preventDefault()}
+                  aria-disabled="true"
+                  className="px-3.5 h-10 rounded-xl bg-[#1B1918] text-[#CFC3B8] flex items-center gap-1.5 border border-[#FFF6E9]/12 font-sans font-bold text-xs cursor-default"
                   title="GrabFood"
                   aria-label="GrabFood"
                 >
@@ -430,7 +430,7 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
                     <path d="M23.129 10.863a2.927 2.927 0 00-2.079-.872c-.57 0-1.141.212-1.455.421-.651.434-1.186.904-2.149 2.148v.894c.817-1.064 1.59-1.903 2.177-2.364.386-.31.933-.501 1.427-.501 1.275 0 2.352 1.077 2.352 2.352v.538c0 .63-.247 1.223-.698 1.668a2.341 2.341 0 01-1.654.685c-1.048 0-1.97-.719-2.22-1.701l-.422.51c.307 1.03 1.417 1.789 2.642 1.789.778 0 1.516-.31 2.079-.872.562-.562.871-1.3.871-2.079v-.538c0-.778-.31-1.517-.871-2.078m-12.8-.274c.406 0 .757.087 1.074.266.149-.186.299-.337.411-.449-.335-.256-.903-.415-1.485-.415-.83 0-1.584.3-2.122.843-.534.54-.83 1.287-.83 2.107v3.489h.598V12.94c0-1.385.968-2.352 2.354-2.352m5.678 5.84v-3.488c0-1.072-.84-1.913-1.913-1.913-.5 0-.976.203-1.343.57a1.895 1.895 0 00-.57 1.343v.538c0 1.037.877 1.913 1.913 1.913.285 0 .671-.07.908-.264v-.631c-.232.187-.57.298-.908.298a1.302 1.302 0 01-1.315-1.316v-.538a1.3 1.3 0 011.315-1.314 1.3 1.3 0 011.316 1.314v3.489zM0 12.596v.193c0 1.036.393 2.003 1.107 2.722a3.759 3.759 0 002.689 1.112c.82 0 1.548-.186 2.162-.551.506-.302.73-.607.75-.635V12.22H3.65v.597H6.11v2.434l-.002.002c-.288.288-.972.77-2.312.77a3.165 3.165 0 01-2.279-.938 3.247 3.247 0 01-.92-2.297v-.193c0-.83.375-1.656 1.026-2.269a3.558 3.558 0 012.442-.967c.847 0 1.438.129 1.913.416v-.67c-.494-.21-1.085-.305-1.913-.305C1.862 8.8 0 10.538 0 12.595m10.329-.968c.226 0 .419.037.571.112.075-.186.151-.339.262-.525-.162-.116-.549-.186-.833-.186-1.09 0-1.913.823-1.913 1.913v3.489h.598V12.94c0-.774.54-1.314 1.315-1.314m-4.351-.702v-.707c-.541-.29-1.131-.419-1.913-.419-.799 0-1.555.293-2.132.824-.577.532-.895 1.233-.895 1.972v.193c0 1.542 1.237 2.796 2.758 2.796 1.237 0 1.745-.405 1.874-.533v-1.794H3.65v.598h1.46v.899l-.005.001c-.187.075-.578.231-1.31.231-.58 0-1.122-.225-1.528-.636a2.203 2.203 0 01-.632-1.562v-.193c0-1.192 1.113-2.198 2.43-2.198.91 0 1.45.147 1.913.528m14.105 1.126c.27-.27.623-.424.967-.424.737 0 1.315.577 1.315 1.314v.538c0 .738-.578 1.316-1.315 1.316-.357 0-.702-.196-.972-.55a2.151 2.151 0 01-.418-1.12l-.484.591c.095.452.33.885.665 1.19.344.313.774.486 1.209.486a1.915 1.915 0 001.913-1.913v-.538c0-.499-.202-.977-.57-1.343a1.896 1.896 0 00-1.343-.57c-.316 0-.818.114-1.417.652l-.002.002c-.16.16-.536.536-.765.804-.384.42-.943 1.054-1.42 1.688v.933c.529-.68.833-1.06 1.33-1.634.445-.519.996-1.15 1.307-1.422m-8.939 1.428c0 .779.31 1.517.872 2.08a2.93 2.93 0 002.078.87c.33 0 .669-.07.908-.188v-.597c-.28.117-.618.188-.908.188-1.274 0-2.352-1.077-2.352-2.353v-.538c0-1.275 1.078-2.352 2.352-2.352a2.34 2.34 0 012.353 2.353v3.488h.598v-3.604a2.979 2.979 0 00-.915-2.006 2.92 2.92 0 00-2.036-.83c-.778 0-1.516.31-2.078.873a2.926 2.926 0 00-.872 2.078zm6.918-2.313c.183-.22.372-.443.596-.631V7.378h-.596zm1.037-.876V7.378h.597V9.88a3.601 3.601 0 00-.597.41" />
                   </svg>
                   <span>GrabFood</span>
-                </a>
+                </button>
               </div>
             </div>
 
@@ -530,7 +530,22 @@ export default function SharedLayout({ children }: { children: React.ReactNode }
 
           {/* Bottom Row */}
           <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-[#CFC3B8] gap-4">
-            <span>{t('footer.rights', { year: new Date().getFullYear() })}</span>
+            <div className="flex flex-col items-center sm:items-start gap-1.5">
+              <span>{t('footer.rights', { year: new Date().getFullYear() })}</span>
+              <span>
+                {locale === 'ar'
+                  ? 'تم تطوير هذا الموقع من قبل شركة '
+                  : 'Developed by '}
+                <a
+                  href="https://www.corelogic-system.my/en"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#FF6A13] hover:text-[#FFF6E9] font-bold transition-colors underline underline-offset-4 decoration-[#FF6A13]/40 hover:decoration-[#FFF6E9]"
+                >
+                  CoreLogic Systems
+                </a>
+              </span>
+            </div>
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1B1918] border border-[#FFF6E9]/10 font-semibold text-[#FFF6E9]">
               <ShieldCheck className="w-4 h-4 text-[#F2B32B]" />
               <span>{t('footer.halal')}</span>
