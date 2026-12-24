@@ -5,13 +5,14 @@ import Image from 'next/image';
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/routing';
-import { 
-  MenuItem, 
-  SandwichSize, 
-  withSizeVariant, 
-  sizePrice, 
-  getLocalized, 
-  displayNames 
+import {
+  MenuItem,
+  PizzaSize,
+  PIZZA_SIZES,
+  getItemPrice,
+  formatStars,
+  getLocalized,
+  displayNames
 } from '@/lib/menuData';
 import { formatPrice } from '@/lib/format';
 import { useApp } from '@/app/providers';
@@ -19,89 +20,105 @@ import { useApp } from '@/app/providers';
 interface BestsellerCardProps {
   item: MenuItem;
   locale: Locale;
-  size: SandwichSize;
-  onSizeChange: (size: SandwichSize) => void;
+  size: PizzaSize;
+  onSizeChange: (size: PizzaSize) => void;
 }
 
-const pastelColors = ['bg-[#FFFBEA]', 'bg-[#F2F8EE]', 'bg-[#FDF0F3]', 'bg-[#FFF6ED]', 'bg-[#F4F7EB]'];
-
-export default function BestsellerCard({ item, locale, size, onSizeChange }: BestsellerCardProps) {
+export default function BestsellerCard({
+  item,
+  locale,
+  size,
+  onSizeChange
+}: BestsellerCardProps) {
   const t = useTranslations('home');
   const tm = useTranslations('menu');
   const { addToCart } = useApp();
 
-  const orderedItem = withSizeVariant(item, size);
+  const currentPrice = getItemPrice(item, {
+    size: item.sizePrices ? size : undefined
+  });
   const names = displayNames(item.name, locale);
   const options = {
     baseId: item.id,
-    size: item.hasSizeOption ? size : undefined
+    size: item.sizePrices ? size : undefined
   };
 
-  // Derive a consistent pastel color based on the item id
-  const charCode = item.id.charCodeAt(item.id.length - 1) || 0;
-  const bgColor = pastelColors[charCode % pastelColors.length];
-
   return (
-    <div 
+    <div
       dir={locale === 'ar' ? 'rtl' : 'ltr'}
-      className={`relative flex flex-col h-full rounded-[32px] p-6 pt-32 text-center ${bgColor} transition-transform hover:-translate-y-2 duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-black/5`}
+      className="relative flex flex-col h-full rounded-[28px] p-6 pt-32 text-center bg-[#272220] transition-all hover:-translate-y-2 duration-300 shadow-[0_14px_40px_rgba(0,0,0,0.6)] border border-[#FFF6E9]/10 hover:border-[#FF6A13]/45"
     >
       {/* Floating Circular Image */}
-      <div className="absolute -top-16 left-1/2 transform -translate-x-1/2 w-44 h-44 pointer-events-none drop-shadow-xl z-10">
-        <div className="relative w-full h-full rounded-full overflow-hidden border-[6px] border-white shadow-sm bg-white">
+      <div className="absolute -top-16 left-1/2 transform -translate-x-1/2 w-44 h-44 pointer-events-none drop-shadow-[0_12px_24px_rgba(0,0,0,0.75)] z-10">
+        <div className="relative w-full h-full rounded-full overflow-hidden border-[4px] border-[#272220] ring-2 ring-[#FF6A13]/30 bg-[#1B1918]">
           <Image
             src={item.image}
             alt={names.primary}
             fill
             className="object-cover"
-            sizes="(max-width: 768px) 100vw, 200px"
+            sizes="(max-width: 768px) 180px, 200px"
           />
         </div>
-        {item.tag && (
-          <div className="absolute top-2 right-2 z-20 rtl:right-2 ltr:left-2 rtl:left-auto">
-            <span className="px-2 py-0.5 text-[9px] font-bold bg-[#A52A2A] text-white rounded-full shadow-sm">
-              {getLocalized(item.tag, locale)}
+        {item.stars && (
+          <div className="absolute bottom-1 left-1/2 -translate-x-1/2 z-20">
+            <span className="px-2.5 py-0.5 text-xs font-bold bg-[#1B1918] text-[#F2B32B] border border-[#F2B32B]/40 rounded-full shadow-md tracking-widest">
+              {formatStars(item.stars)}
             </span>
           </div>
         )}
       </div>
 
       {/* Content Section */}
-      <div className="flex-1 flex flex-col justify-between space-y-5">
-        <div className="space-y-3">
-          <h3 className="font-extrabold text-lg sm:text-xl text-[#333333] tracking-tight">{names.primary}</h3>
-          
-          <div className="flex justify-center items-center gap-2">
-            <span className="num text-[#A52A2A] font-bold text-lg font-mono">{formatPrice(orderedItem.price, locale)}</span>
-          </div>
-          
+      <div className="flex-1 flex flex-col justify-between space-y-4">
+        <div className="space-y-2">
+          <h3 className="font-display font-bold text-xl text-[#FFF6E9] tracking-wide">
+            {names.primary}
+          </h3>
+
           {names.secondary && (
-            <p className="bidi-follow text-[11px] sm:text-xs text-[#333333]/60 font-mono uppercase tracking-widest leading-none mt-1">
+            <p className="bidi-follow text-[11px] text-[#CFC3B8] font-medium leading-none">
               {names.secondary}
             </p>
           )}
-          
-          {/* Size picker */}
-          {item.hasSizeOption && (
-            <div className="pt-3">
-              <p className="text-[10px] font-bold text-[#333333]/50 mb-2">{tm('chooseSize')}:</p>
-              <div className="flex gap-2 justify-center">
-                {(['small', 'large'] as SandwichSize[]).map((option) => {
+
+          {item.ingredients && (
+            <p className="text-xs text-[#CFC3B8] line-clamp-2 leading-relaxed pt-1">
+              {getLocalized(item.ingredients, locale)}
+            </p>
+          )}
+
+          <div className="flex justify-center items-center pt-1">
+            <span className="num text-[#FF6A13] font-black text-lg font-mono">
+              {formatPrice(currentPrice, locale)}
+            </span>
+          </div>
+
+          {/* S / M / L Size Picker on Tiered Pizzas */}
+          {item.sizePrices && (
+            <div className="pt-2">
+              <p className="text-[10px] font-bold text-[#CFC3B8] mb-1.5 uppercase tracking-wider">
+                {tm('chooseSize')}
+              </p>
+              <div className="grid grid-cols-3 gap-1.5">
+                {PIZZA_SIZES.map(option => {
                   const isSelected = size === option;
                   return (
                     <button
                       key={option}
+                      type="button"
                       onClick={() => onSizeChange(option)}
                       aria-pressed={isSelected}
-                      className={`min-w-[70px] px-2 py-1.5 rounded-xl text-[11px] font-bold border transition-all duration-300 cursor-pointer flex flex-col items-center justify-center gap-0.5 ${
+                      className={`px-2 py-1.5 rounded-xl text-[11px] font-extrabold border transition-all cursor-pointer flex flex-col items-center justify-center ${
                         isSelected
-                          ? 'bg-[#A52A2A] text-white border-[#A52A2A] shadow-sm'
-                          : 'bg-white/60 text-[#333333] border-white hover:bg-white'
+                          ? 'bg-[#D7261E] text-[#FFF6E9] border-[#FF6A13] shadow-sm'
+                          : 'bg-[#1B1918] text-[#FFF6E9] border-[#FFF6E9]/12 hover:border-[#FF6A13]/45'
                       }`}
                     >
-                      <span>{option === 'small' ? 'صغيرة' : 'كبيرة'}</span>
-                      <span className="num text-[10px] font-mono opacity-80 mt-0.5">
-                        {formatPrice(sizePrice(item, option), locale)}
+                      <span className={isSelected ? 'text-[#FFF6E9]' : 'text-[#FF6A13]'}>
+                        {option}
+                      </span>
+                      <span className="num text-[10px] font-mono opacity-90">
+                        {formatPrice(item.sizePrices![option], locale)}
                       </span>
                     </button>
                   );
@@ -112,8 +129,9 @@ export default function BestsellerCard({ item, locale, size, onSizeChange }: Bes
         </div>
 
         <button
+          type="button"
           onClick={() => addToCart(options)}
-          className="w-full py-3 bg-white hover:bg-[#A52A2A] text-[#A52A2A] hover:text-white border border-[#A52A2A]/20 hover:border-[#A52A2A] font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm mt-auto"
+          className="w-full py-3 btn-fire font-extrabold text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer mt-auto"
         >
           <Plus className="w-4 h-4" />
           <span>{t('addToOrder')}</span>

@@ -1,23 +1,14 @@
 import { getTranslations } from 'next-intl/server';
-import { menuItems, categories, getLocalized } from '@/lib/menuData';
+import { menuItems, categories, PIZZA_SIZES, getLocalized } from '@/lib/menuData';
 import { type Locale } from '@/i18n/routing';
 import { SITE_URL, absoluteUrl } from '@/lib/seo';
 import { OPENS_AT, CLOSES_AT } from '@/lib/hours';
 
-/**
- * Restaurant + Menu structured data. Google's local results lean on this for
- * cuisine, hours, price range and the menu itself, so both language versions
- * emit their own translated copy rather than sharing one Arabic block.
- *
- * Server component — the JSON is built during render and ships as static
- * markup, adding nothing to the client bundle.
- */
 export default async function RestaurantSchema({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: 'meta' });
   const l = locale;
 
   const sections = categories
-    .filter(cat => cat.id !== 'all')
     .map(cat => {
       const items = menuItems.filter(item => item.category === cat.id);
       if (!items.length) return null;
@@ -27,12 +18,22 @@ export default async function RestaurantSchema({ locale }: { locale: Locale }) {
         hasMenuItem: items.map(item => ({
           '@type': 'MenuItem',
           name: getLocalized(item.name, l),
+          ...(item.ingredients
+            ? { description: getLocalized(item.ingredients, l) }
+            : {}),
           image: `${SITE_URL}${item.image}`,
-          offers: {
-            '@type': 'Offer',
-            price: item.price.toFixed(2),
-            priceCurrency: 'MYR'
-          }
+          offers: item.sizePrices
+            ? PIZZA_SIZES.map(sz => ({
+                '@type': 'Offer',
+                name: sz,
+                price: item.sizePrices![sz].toFixed(2),
+                priceCurrency: 'MYR'
+              }))
+            : {
+                '@type': 'Offer',
+                price: item.price.toFixed(2),
+                priceCurrency: 'MYR'
+              }
         }))
       };
     })
@@ -42,16 +43,18 @@ export default async function RestaurantSchema({ locale }: { locale: Locale }) {
     '@context': 'https://schema.org',
     '@type': 'Restaurant',
     '@id': `${SITE_URL}/#restaurant`,
-    name: 'Berkat Madinah Restaurant',
-    alternateName: 'مطعم بركات المدينة',
+    name: 'MMA Pizza',
     description: t('homeDescription'),
     url: absoluteUrl('/', l),
+    image: `${SITE_URL}/images/og-mma-pizza.jpg`,
+    logo: `${SITE_URL}/images/mma-pizza-logo.webp`,
     inLanguage: l,
-    telephone: '+60116937149',
+    telephone: '+60182991650',
     priceRange: 'RM',
-    servesCuisine: locale === 'ar'
-      ? ['مأكولات عربية', 'مأكولات شرق أوسطية', 'حلال']
-      : ['Arabic', 'Middle Eastern', 'Halal'],
+    servesCuisine:
+      locale === 'ar'
+        ? ['بيتزا', 'شاورما', 'مأكولات عربية', 'حلال']
+        : ['Pizza', 'Shawarma', 'Arabic', 'Halal'],
     address: {
       '@type': 'PostalAddress',
       streetAddress: '15_L1, Persiaran Putra Sulaiman',
@@ -63,8 +66,13 @@ export default async function RestaurantSchema({ locale }: { locale: Locale }) {
     openingHoursSpecification: {
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: [
-        'Monday', 'Tuesday', 'Wednesday', 'Thursday',
-        'Friday', 'Saturday', 'Sunday'
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+        'Sunday'
       ],
       opens: OPENS_AT,
       closes: CLOSES_AT

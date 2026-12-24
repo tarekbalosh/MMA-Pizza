@@ -12,9 +12,7 @@ import slide4 from '@/assets/slider/images/slide4.png';
 
 type Slide = {
   src: StaticImageData;
-  /** Guest name as it appears on Google — never translated. */
   name: string;
-  /** Message key for the short gist shown under the screenshot. */
   gistKey: 'gist1' | 'gist2' | 'gist3' | 'gist4';
 };
 
@@ -22,7 +20,7 @@ const slides: Slide[] = [
   { src: slide1, name: 'Lee', gistKey: 'gist1' },
   { src: slide2, name: 'Saleem for Eng. & Trad.', gistKey: 'gist2' },
   { src: slide3, name: 'Kamal Azhar', gistKey: 'gist3' },
-  { src: slide4, name: 'zidane aslam', gistKey: 'gist4' },
+  { src: slide4, name: 'zidane aslam', gistKey: 'gist4' }
 ];
 
 const AUTOPLAY_MS = 6500;
@@ -40,13 +38,12 @@ export default function ReviewSlider() {
   const next = useCallback(() => goTo(index + 1), [goTo, index]);
   const prev = useCallback(() => goTo(index - 1), [goTo, index]);
 
-  // Gentle auto-advance; pauses on hover/focus and for reduced-motion users.
   useEffect(() => {
     if (paused) return;
     if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const id = window.setInterval(() => {
-      setIndex((current) => (current + 1) % slides.length);
+      setIndex(current => (current + 1) % slides.length);
     }, AUTOPLAY_MS);
     return () => window.clearInterval(id);
   }, [paused]);
@@ -56,7 +53,8 @@ export default function ReviewSlider() {
     event.preventDefault();
     const rtl = typeof document !== 'undefined' && document.dir === 'rtl';
     const forward = rtl ? event.key === 'ArrowLeft' : event.key === 'ArrowRight';
-    if (forward) next(); else prev();
+    if (forward) next();
+    else prev();
   };
 
   const onTouchStart = (event: React.TouchEvent) => {
@@ -67,10 +65,10 @@ export default function ReviewSlider() {
     if (touchStartX.current === null) return;
     const delta = event.changedTouches[0].clientX - touchStartX.current;
     if (Math.abs(delta) > 45) {
-      // Swiping against the reading direction moves forward.
       const rtl = typeof document !== 'undefined' && document.dir === 'rtl';
       const forward = rtl ? delta > 0 : delta < 0;
-      if (forward) next(); else prev();
+      if (forward) next();
+      else prev();
     }
     touchStartX.current = null;
   };
@@ -79,7 +77,7 @@ export default function ReviewSlider() {
 
   return (
     <div
-      className="bg-white rounded-[2rem] border border-[#EBE6DD] flex flex-col h-full shadow-[0_12px_40px_rgba(165,42,42,0.03)] hover:shadow-[0_20px_50px_rgba(165,42,42,0.08)] transition-all duration-700 outline-none focus-visible:ring-2 focus-visible:ring-[#A52A2A]/40 relative overflow-hidden group/slider"
+      className="bg-[#272220] rounded-[2rem] border border-[#FFF6E9]/10 flex flex-col h-full shadow-[0_16px_45px_rgba(0,0,0,0.5)] hover:border-[#FF6A13]/30 transition-all duration-500 outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13] relative overflow-hidden group/slider"
       role="region"
       aria-roledescription="carousel"
       aria-label={t('regionLabel')}
@@ -92,41 +90,45 @@ export default function ReviewSlider() {
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      {/* Decorative background element */}
-      <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-[#FAF8F5] to-transparent rounded-bl-full pointer-events-none opacity-50 z-0" />
-
       {/* Header — rating badge + position counter */}
-      <div className="relative z-10 flex items-center justify-between gap-3 px-6 sm:px-8 pt-8 pb-2">
+      <div className="relative z-10 flex items-center justify-between gap-3 px-6 sm:px-8 pt-7 pb-2">
         <div className="flex items-center gap-3">
           <div className="flex gap-0.5" aria-hidden="true">
             {Array.from({ length: 5 }).map((_, i) => (
-              <Star key={i} className="w-4 h-4 sm:w-5 sm:h-5 fill-[#D4AC0D] text-[#D4AC0D]" />
+              <Star key={i} className="w-4 h-4 sm:w-5 sm:h-5 fill-[#F2B32B] text-[#F2B32B]" />
             ))}
           </div>
-          <div className="h-4 w-[1px] bg-[#EBE6DD]" />
-          <span className="text-xs sm:text-sm font-bold text-[#555555] uppercase tracking-wider">{t('verified')}</span>
+          <div className="h-4 w-[1px] bg-[#FFF6E9]/15" />
+          <span className="text-xs sm:text-sm font-bold text-[#CFC3B8] uppercase tracking-wider">
+            {t('verified')}
+          </span>
         </div>
 
-        <div className="flex items-center gap-1.5 bg-[#F9F8F6] px-3 py-1.5 rounded-full border border-[#EBE6DD]">
-          <span className="text-xs font-bold text-[#A52A2A] tabular-nums">
+        <div className="flex items-center gap-1.5 bg-[#1B1918] px-3 py-1.5 rounded-full border border-[#FFF6E9]/10">
+          <span className="text-xs font-bold text-[#FF6A13] tabular-nums">
             {index + 1}
           </span>
-          <span className="text-xs font-medium text-[#AAAAAA]">/</span>
-          <span className="text-xs font-medium text-[#AAAAAA] tabular-nums">
+          <span className="text-xs font-medium text-[#CFC3B8]/60">/</span>
+          <span className="text-xs font-medium text-[#CFC3B8] tabular-nums">
             {slides.length}
           </span>
         </div>
       </div>
 
-      {/* Stage — one fixed aspect box so slide changes never shift the layout */}
+      {/* Stage */}
       <div className="relative z-10 w-full aspect-[1216/506] px-4 sm:px-8 py-4 mt-2">
-        <Quote className="absolute top-0 end-6 w-16 h-16 text-[#A52A2A] opacity-[0.03] pointer-events-none z-10 rtl:-scale-x-100" aria-hidden="true" />
+        <Quote
+          className="absolute top-0 end-6 w-16 h-16 text-[#D7261E] opacity-[0.08] pointer-events-none z-10 rtl:-scale-x-100"
+          aria-hidden="true"
+        />
 
         {slides.map((slide, i) => (
           <div
             key={slide.name}
             className={`absolute inset-x-4 sm:inset-x-8 inset-y-4 transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] ${
-              i === index ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-4 scale-95 pointer-events-none'
+              i === index
+                ? 'opacity-100 translate-y-0 scale-100'
+                : 'opacity-0 translate-y-4 scale-95 pointer-events-none'
             }`}
             aria-hidden={i !== index}
           >
@@ -138,18 +140,18 @@ export default function ReviewSlider() {
               placeholder="blur"
               quality={70}
               priority={i === 0}
-              className="object-contain object-center drop-shadow-sm"
+              className="object-contain object-center rounded-xl"
             />
           </div>
         ))}
       </div>
 
       {/* Caption + controls */}
-      <div className="relative z-10 mt-auto border-t border-[#F2EFEA] px-6 sm:px-8 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 bg-gradient-to-b from-white to-[#FAF8F5]">
+      <div className="relative z-10 mt-auto border-t border-[#FFF6E9]/10 px-6 sm:px-8 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 bg-[#1B1918]/60">
         <div className="flex-1 min-w-0">
-          <p className="text-sm sm:text-base text-[#666666] leading-relaxed truncate" aria-live="polite">
-            <span className="font-extrabold text-[#2A2A2A]">{active.name}</span>
-            <span className="mx-2 text-[#CCCCCC]">—</span>
+          <p className="text-sm sm:text-base text-[#CFC3B8] leading-relaxed truncate" aria-live="polite">
+            <span className="font-extrabold text-[#FFF6E9]">{active.name}</span>
+            <span className="mx-2 text-[#FFF6E9]/25">—</span>
             {t(active.gistKey)}
           </p>
         </div>
@@ -170,14 +172,16 @@ export default function ReviewSlider() {
                 <span
                   aria-hidden="true"
                   className={`block h-1.5 rounded-full transition-all duration-500 ${
-                    i === index ? 'w-6 bg-[#A52A2A]' : 'w-2 bg-[#EBE6DD] group-hover:bg-[#A52A2A]/40'
+                    i === index
+                      ? 'w-6 bg-gradient-to-r from-[#D7261E] to-[#FF6A13]'
+                      : 'w-2 bg-[#FFF6E9]/20 group-hover:bg-[#FF6A13]/50'
                   }`}
                 />
               </button>
             ))}
           </div>
 
-          <div className="w-[1px] h-6 bg-[#EBE6DD] hidden sm:block" />
+          <div className="w-[1px] h-6 bg-[#FFF6E9]/12 hidden sm:block" />
 
           {/* Arrows */}
           <div className="flex items-center gap-2">
@@ -185,7 +189,7 @@ export default function ReviewSlider() {
               type="button"
               onClick={next}
               aria-label={t('next')}
-              className="w-10 h-10 rounded-full bg-white border border-[#EBE6DD] hover:border-[#A52A2A] text-[#333333] hover:text-white hover:bg-[#A52A2A] flex items-center justify-center transition-all duration-300 cursor-pointer shadow-sm hover:shadow-md"
+              className="w-10 h-10 rounded-full bg-[#1B1918] border border-[#FFF6E9]/15 hover:border-[#FF6A13] text-[#FFF6E9] hover:bg-[#D7261E] flex items-center justify-center transition-all duration-200 cursor-pointer"
             >
               <ChevronLeft className="w-5 h-5 ltr:rotate-180" />
             </button>
@@ -193,7 +197,7 @@ export default function ReviewSlider() {
               type="button"
               onClick={prev}
               aria-label={t('prev')}
-              className="w-10 h-10 rounded-full bg-white border border-[#EBE6DD] hover:border-[#A52A2A] text-[#333333] hover:text-white hover:bg-[#A52A2A] flex items-center justify-center transition-all duration-300 cursor-pointer shadow-sm hover:shadow-md"
+              className="w-10 h-10 rounded-full bg-[#1B1918] border border-[#FFF6E9]/15 hover:border-[#FF6A13] text-[#FFF6E9] hover:bg-[#D7261E] flex items-center justify-center transition-all duration-200 cursor-pointer"
             >
               <ChevronRight className="w-5 h-5 ltr:rotate-180" />
             </button>

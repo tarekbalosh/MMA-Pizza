@@ -7,9 +7,6 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "menu:images": "node scripts/generate-menu-images.mjs",
-    "menu:photos": "node scripts/import-menu-photos.mjs",
-    "menu:wire": "node scripts/wire-menu-images.mjs",
     "menu:audit": "node scripts/audit-menu-images.mjs",
     "clean": "next clean"
   },

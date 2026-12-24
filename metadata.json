@@ -1,6 +1,6 @@
 {
-  "name": "Al-Diwan Arabic Restaurant",
-  "description": "الموقع الرسمي لمطعم الديوان العربي في أمبانج جايا، سيلانجور، ماليزيا - تجربة طعام شرقية فاخرة تدمج النكهة الأصيلة والضيافة العربية.",
+  "name": "MMA Pizza",
+  "description": "الموقع الرسمي لمطعم MMA Pizza في أمبانج جايا، سيلانجور، ماليزيا — بيتزا مخبوزة طازجاً، شاورما، أرز عربي، ساندويتشات، كنافة بالجبن، وروتي.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

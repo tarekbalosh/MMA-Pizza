@@ -21,9 +21,24 @@ export async function generateMetadata({
     openGraph: {
       title: t('contactTitle'),
       description: t('contactDescription'),
+      siteName: 'MMA Pizza',
       locale: l === 'ar' ? 'ar_MY' : 'en_MY',
       type: 'website',
-      url: absoluteUrl('/contact', l)
+      url: absoluteUrl('/contact', l),
+      images: [
+        {
+          url: '/images/og-mma-pizza.jpg',
+          width: 1200,
+          height: 630,
+          alt: 'MMA Pizza'
+        }
+      ]
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: t('contactTitle'),
+      description: t('contactDescription'),
+      images: ['/images/og-mma-pizza.jpg']
     }
   };
 }

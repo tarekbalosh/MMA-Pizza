@@ -12,3 +12,4 @@ tsconfig.tsbuildinfo
 # Raw menu photos before import — the processed .webp files in
 # public/images/menu/ are what the site actually ships.
 menu-photos/
+backups/

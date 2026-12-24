@@ -1,30 +1,19 @@
 import type { Locale } from '@/i18n/routing';
 
 /**
- * Prices render identically in both languages: `15.90 RM`.
- *
- * `Intl.NumberFormat('ar-MY')` would emit Arabic-Indic digits (١٥٫٩٠), which
- * breaks the mono price column and the card layout, so Arabic explicitly asks
- * for Latin numerals via the `-u-nu-latn` extension. The currency is appended
- * as a plain suffix rather than using `style: 'currency'` — that would move the
- * symbol to the front (`RM 15.90`) and flip sides between locales.
+ * Formats Malaysian Ringgit prices cleanly (e.g. `RM13`, `RM54`, or `RM13.50`
+ * if fractional sen exist). Uses Latin digits in both locales and should be
+ * wrapped in `.num` (`direction: ltr; unicode-bidi: isolate`) so RTL layout
+ * never flips `RM` to the wrong side.
  */
-const FORMATTERS: Record<Locale, Intl.NumberFormat> = {
-  ar: new Intl.NumberFormat('ar-MY-u-nu-latn', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }),
-  en: new Intl.NumberFormat('en-MY', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  })
-};
-
-export function formatPrice(amount: number, locale: Locale): string {
-  return `${FORMATTERS[locale].format(amount)} RM`;
+export function formatPrice(amount: number, _locale?: Locale): string {
+  const isWhole = Number.isInteger(amount) || Math.abs(amount - Math.round(amount)) < 1e-6;
+  const formatted = isWhole ? String(Math.round(amount)) : amount.toFixed(2);
+  return `RM${formatted}`;
 }
 
-/** Bare number, no currency — used where "RM" already appears alongside. */
-export function formatAmount(amount: number, locale: Locale): string {
-  return FORMATTERS[locale].format(amount);
+/** Bare numeric amount without the `RM` prefix. */
+export function formatAmount(amount: number, _locale?: Locale): string {
+  const isWhole = Number.isInteger(amount) || Math.abs(amount - Math.round(amount)) < 1e-6;
+  return isWhole ? String(Math.round(amount)) : amount.toFixed(2);
 }

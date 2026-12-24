@@ -11,26 +11,12 @@ const LOCALES: { code: Locale; label: string }[] = [
 ];
 
 interface Props {
-  /** `header` sits beside the cart; `drawer` is the wider mobile-menu version. */
   variant?: 'header' | 'drawer';
-  /** Header colours invert over the dark hero. */
   dark?: boolean;
   onSwitched?: () => void;
 }
 
-/**
- * Sliding-pill locale switch.
- *
- * Both languages stay visible and the pill is a fixed width, so the header
- * never reflows when the label changes length. The red indicator is a single
- * transformed element; the labels sit above it in `mix-blend-mode: difference`
- * so they invert as it passes rather than needing a per-label colour swap.
- *
- * Switching keeps the current path, query string and hash, and touches nothing
- * but the locale — the cart lives in a provider above this component and is
- * keyed by dish id, so it is carried across untouched.
- */
-export default function LanguageSwitcher({ variant = 'header', dark = false, onSwitched }: Props) {
+export default function LanguageSwitcher({ variant = 'header', onSwitched }: Props) {
   const t = useTranslations('nav');
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -42,20 +28,10 @@ export default function LanguageSwitcher({ variant = 'header', dark = false, onS
   function switchTo(next: Locale) {
     if (next === locale || isPending) return;
 
-    // Read the query and hash straight off the URL at click time. Using the
-    // `useSearchParams` hook instead would opt every page that renders the
-    // header into client-side rendering, since the header sits in the shared
-    // layout and the hook forces a prerender bailout.
-    //
-    // Both ride along in a single string href: the router's object form has no
-    // `hash` field, and assigning `location.hash` after the call would race the
-    // navigation and be dropped.
     const { search, hash } = window.location;
 
     const navigate = () => {
       startTransition(() => {
-        // `pathname` is locale-agnostic ('/menu'); next-intl re-prefixes it for
-        // the target locale, so `/menu` becomes `/en/menu` and back.
         router.replace(`${pathname}${search}${hash}`, {
           locale: next,
           scroll: false
@@ -68,8 +44,6 @@ export default function LanguageSwitcher({ variant = 'header', dark = false, onS
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // A light cross-fade on the content only. Browsers without View
-    // Transitions (Safari <18) simply navigate — the pill still slides.
     const doc = document as Document & {
       startViewTransition?: (cb: () => void) => { finished: Promise<void> };
     };
@@ -88,18 +62,14 @@ export default function LanguageSwitcher({ variant = 'header', dark = false, onS
     <div
       role="group"
       aria-label={t('switchLanguage')}
-      className={`lang-pill relative shrink-0 grid grid-cols-2 items-center rounded-md border select-none ${
-        isDrawer ? 'w-full h-11 text-sm' : 'w-[72px] h-[44px] text-xs'
-      } ${
-        dark
-          ? 'bg-white/10 border-white/20 backdrop-blur-sm'
-          : 'bg-[#E5E5E5] border-[#E5E5E5]'
+      className={`lang-pill relative shrink-0 grid grid-cols-2 items-center rounded-lg border select-none bg-[#272220] border-[#FFF6E9]/15 ${
+        isDrawer ? 'w-full h-11 text-sm' : 'w-[74px] h-[44px] text-xs'
       }`}
     >
-      {/* Sliding indicator */}
+      {/* Sliding fiery indicator */}
       <span
         aria-hidden="true"
-        className="lang-pill-indicator absolute top-[3px] bottom-[3px] w-[calc(50%-3px)] rounded-[5px] bg-[#A52A2A] pointer-events-none"
+        className="lang-pill-indicator absolute top-[3px] bottom-[3px] w-[calc(50%-3px)] rounded-[6px] bg-gradient-to-r from-[#D7261E] to-[#FF6A13] pointer-events-none shadow-sm"
         style={{
           insetInlineStart: '3px',
           transform: `translateX(calc(var(--lang-dir) * ${activeIndex * 100}%))`
@@ -116,14 +86,10 @@ export default function LanguageSwitcher({ variant = 'header', dark = false, onS
             onClick={() => switchTo(code)}
             aria-pressed={active}
             aria-label={code === locale ? undefined : t('switchLanguage')}
-            className={`lang-pill-label relative z-10 h-full w-full flex items-center justify-center font-extrabold rounded-[5px] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[#A52A2A] ${
-              dark ? 'focus-visible:ring-offset-transparent' : 'focus-visible:ring-offset-white'
-            } ${
+            className={`relative z-10 h-full w-full flex items-center justify-center font-extrabold rounded-[6px] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A13] ${
               active
-                ? 'text-white'
-                : dark
-                  ? 'text-white/70 hover:text-white'
-                  : 'text-[#333333]/60 hover:text-[#333333]'
+                ? 'text-[#FFF6E9]'
+                : 'text-[#CFC3B8] hover:text-[#FFF6E9]'
             }`}
           >
             {label}

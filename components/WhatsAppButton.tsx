@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import WhatsAppModal from './WhatsAppModal';
 
 /** Restaurant WhatsApp line, in wa.me international format (no +, no spaces). */
-export const WHATSAPP_NUMBER = '601169397149';
+export const WHATSAPP_NUMBER = '60182991650';
 
 /**
  * Floating WhatsApp call-to-action, pinned to the bottom corner on every page.

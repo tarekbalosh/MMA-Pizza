@@ -7,7 +7,7 @@ import {
   CartOptions,
   entryKey,
   resolveEntry,
-  parseLegacyId
+  calculateRotiBundle
 } from '@/lib/menuData';
 
 /** A cart line joined to the dish it points at, ready to render. */
@@ -16,57 +16,51 @@ export interface ResolvedCartLine extends CartEntry {
   menuItem: MenuItem;
 }
 
+export interface RotiBundleSummary {
+  totalRotiQty: number;
+  bundles: number;
+  remainder: number;
+  regularTotal: number;
+  bundleTotal: number;
+  discount: number;
+}
+
+export interface CartToast {
+  id: number;
+  menuItem: MenuItem;
+  quantity: number;
+}
+
 interface AppContextType {
   cart: ResolvedCartLine[];
-  addToCart: (options: CartOptions) => void;
+  addToCart: (options: CartOptions, quantity?: number) => void;
   updateQuantity: (key: string, amount: number) => void;
   clearCart: () => void;
   cartOpen: boolean;
   setCartOpen: (open: boolean) => void;
   totalCartPrice: number;
   totalCartCount: number;
+  rotiSummary: RotiBundleSummary;
+  cartToast: CartToast | null;
+  dismissToast: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'al_diwan_cart_v2';
-const LEGACY_KEY = 'al_diwan_cart';
-
-/**
- * Older builds stored the whole MenuItem object (with its Arabic name baked in)
- * under `al_diwan_cart`. Convert those lines to option-only entries so a guest
- * who filled a cart before this release keeps it.
- */
-function readLegacyCart(): CartEntry[] {
-  try {
-    const raw = localStorage.getItem(LEGACY_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-
-    const migrated: CartEntry[] = [];
-    for (const line of parsed) {
-      const id = line?.menuItem?.id;
-      const quantity = Number(line?.quantity);
-      if (typeof id !== 'string' || !Number.isFinite(quantity) || quantity < 1) continue;
-      const options = parseLegacyId(id);
-      if (options) migrated.push({ ...options, quantity });
-    }
-    return migrated;
-  } catch {
-    return [];
-  }
-}
+const STORAGE_KEY = 'mma_pizza_cart_v3';
+const OLD_KEYS = ['al_diwan_cart_v2', 'al_diwan_cart'];
 
 function readCart(): CartEntry[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return readLegacyCart();
+    if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
     return parsed.filter(
       (entry): entry is CartEntry =>
-        typeof entry?.baseId === 'string' && Number(entry?.quantity) > 0
+        typeof entry?.baseId === 'string' &&
+        Number.isFinite(Number(entry?.quantity)) &&
+        Number(entry?.quantity) > 0
     );
   } catch {
     return [];
@@ -76,46 +70,72 @@ function readCart(): CartEntry[] {
 export function Providers({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartEntry[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [cartToast, setCartToast] = useState<CartToast | null>(null);
 
-  /**
-   * Guards the write-back effect. Without it the effect fires once on mount
-   * with the empty initial state and blanks a stored cart before it has been
-   * read — which would also empty the cart on every language switch, since the
-   * locale segment remounts this provider.
-   */
   const hydrated = useRef(false);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Restore on mount. Server and first client render both start empty, so no
-  // markup differs between them and hydration stays clean.
+  const dismissToast = useCallback(() => {
+    if (toastTimer.current) {
+      clearTimeout(toastTimer.current);
+      toastTimer.current = null;
+    }
+    setCartToast(null);
+  }, []);
+
   useEffect(() => {
+    return () => {
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    // Purge legacy cart keys from the discontinued menu
+    for (const oldKey of OLD_KEYS) {
+      try {
+        localStorage.removeItem(oldKey);
+      } catch {
+        // ignore storage errors
+      }
+    }
     const stored = readCart();
     if (stored.length) setCart(stored);
     hydrated.current = true;
   }, []);
 
-  // Persist, but never before the restore above has run.
   useEffect(() => {
     if (!hydrated.current) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
-      localStorage.removeItem(LEGACY_KEY);
     } catch (e) {
       console.error('Error saving cart', e);
     }
   }, [cart]);
 
-  const addToCart = useCallback((options: CartOptions) => {
+  const addToCart = useCallback((options: CartOptions, quantity = 1) => {
+    const qtyToAdd = Math.max(1, Math.floor(quantity));
     const key = entryKey(options);
     setCart(prev => {
       const existing = prev.find(entry => entryKey(entry) === key);
       if (existing) {
         return prev.map(entry =>
-          entryKey(entry) === key ? { ...entry, quantity: entry.quantity + 1 } : entry
+          entryKey(entry) === key
+            ? { ...entry, quantity: entry.quantity + qtyToAdd }
+            : entry
         );
       }
-      return [...prev, { ...options, quantity: 1 }];
+      return [...prev, { ...options, quantity: qtyToAdd }];
     });
-    setCartOpen(true);
+
+    const resolved = resolveEntry(options);
+    if (resolved) {
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+      setCartToast({ id: Date.now(), menuItem: resolved, quantity: qtyToAdd });
+      toastTimer.current = setTimeout(() => {
+        setCartToast(null);
+        toastTimer.current = null;
+      }, 2800);
+    }
   }, []);
 
   const updateQuantity = useCallback((key: string, amount: number) => {
@@ -132,28 +152,45 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   const clearCart = useCallback(() => setCart([]), []);
 
-  // Dish names are looked up here, not stored, so the drawer follows the
-  // active locale. Lines whose dish has left the menu simply drop out.
   const lines: ResolvedCartLine[] = cart.flatMap(entry => {
     const menuItem = resolveEntry(entry);
     if (!menuItem) return [];
     return [{ ...entry, key: entryKey(entry), menuItem }];
   });
 
-  const totalCartPrice = lines.reduce((sum, l) => sum + l.menuItem.price * l.quantity, 0);
+  const nonRotiTotal = lines
+    .filter(l => !l.menuItem.isRoti)
+    .reduce((sum, l) => sum + l.menuItem.price * l.quantity, 0);
+
+  const totalRotiQty = lines
+    .filter(l => l.menuItem.isRoti)
+    .reduce((sum, l) => sum + l.quantity, 0);
+
+  const rotiCalc = calculateRotiBundle(totalRotiQty);
+  const rotiSummary: RotiBundleSummary = {
+    totalRotiQty,
+    ...rotiCalc
+  };
+
+  const totalCartPrice = nonRotiTotal + rotiCalc.bundleTotal;
   const totalCartCount = lines.reduce((sum, l) => sum + l.quantity, 0);
 
   return (
-    <AppContext.Provider value={{
-      cart: lines,
-      addToCart,
-      updateQuantity,
-      clearCart,
-      cartOpen,
-      setCartOpen,
-      totalCartPrice,
-      totalCartCount,
-    }}>
+    <AppContext.Provider
+      value={{
+        cart: lines,
+        addToCart,
+        updateQuantity,
+        clearCart,
+        cartOpen,
+        setCartOpen,
+        totalCartPrice,
+        totalCartCount,
+        rotiSummary,
+        cartToast,
+        dismissToast
+      }}
+    >
       {children}
     </AppContext.Provider>
   );
