@@ -25,7 +25,7 @@ export default function About() {
         titleAccent={t('titleAccent')}
         lead={t('lead')}
         icon={Award}
-        image="https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&w=1600&q=50"
+        image="/images/about-pizza.webp"
         imageAlt={t('heroImageAlt')}
       />
 
@@ -78,13 +78,12 @@ export default function About() {
           <div className="bg-[#272220] rounded-2xl border border-[#FFF6E9]/10 p-6 flex flex-col justify-between text-start shadow-xl">
             <div className="relative h-48 w-full rounded-xl overflow-hidden border border-[#FFF6E9]/10 mb-6 bg-[#1B1918]">
               <Image
-                src="https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&w=600&q=50"
+                src="/images/about-pizza.webp"
                 alt={t('kitchenAlt')}
                 fill
-                quality={50}
+                quality={80}
                 sizes="(max-width: 768px) 100vw, 33vw"
                 className="object-cover"
-                referrerPolicy="no-referrer"
               />
             </div>
 
