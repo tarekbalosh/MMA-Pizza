@@ -111,68 +111,6 @@ export default function About() {
           </div>
         </div>
 
-        {/* Chefs section */}
-        <section className="space-y-6 pt-4">
-          <div className="text-start">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-[#FFF6E9]">
-              {t('chefsTitle')}
-            </h2>
-            <p className="text-xs sm:text-sm text-[#CFC3B8] mt-1">{t('chefsLead')}</p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 text-start">
-            {[
-              {
-                img: 'https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=600&q=50',
-                alt: t('chef1Alt'),
-                role: t('chef1Role'),
-                name: t('chef1Name'),
-                body: t('chef1Body')
-              },
-              {
-                img: 'https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=600&q=50',
-                alt: t('chef2Alt'),
-                role: t('chef2Role'),
-                name: t('chef2Name'),
-                body: t('chef2Body')
-              },
-              {
-                img: 'https://images.unsplash.com/photo-1595273670150-db0a3bf3b25e?auto=format&fit=crop&w=600&q=50',
-                alt: t('chef3Alt'),
-                role: t('chef3Role'),
-                name: t('chef3Name'),
-                body: t('chef3Body')
-              }
-            ].map((chef, i) => (
-              <div
-                key={i}
-                className="bg-[#272220] rounded-2xl p-6 border border-[#FFF6E9]/10 hover:border-[#FF6A13]/35 transition-colors space-y-4 shadow-xl"
-              >
-                <div className="h-44 w-full relative rounded-xl overflow-hidden border border-[#FFF6E9]/10 bg-[#1B1918]">
-                  <Image
-                    src={chef.img}
-                    alt={chef.alt}
-                    fill
-                    quality={50}
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover"
-                    referrerPolicy="no-referrer"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <span className="text-[11px] text-[#FF6A13] font-bold uppercase tracking-wider block">
-                    {chef.role}
-                  </span>
-                  <h3 className="font-display font-bold text-lg text-[#FFF6E9]">
-                    {chef.name}
-                  </h3>
-                  <p className="text-xs text-[#CFC3B8] leading-relaxed">{chef.body}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
         {/* CTA Banner */}
         <section className="bg-[#272220] rounded-2xl p-8 border border-[#FF6A13]/30 text-center sm:text-start flex flex-col sm:flex-row items-center justify-between gap-6 shadow-2xl">
           <div className="space-y-2">
